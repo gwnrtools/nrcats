@@ -32,6 +32,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 import os
+from copy import deepcopy
 from pathlib import Path
 import sxs
 from nrcats import catalog, waveform
@@ -338,6 +339,12 @@ class SXSCatalog(catalog.CatalogBase):
         meta.update({"waveform_data_location": ""})
         meta.pop("metadata", None)  # avoid nested dict conflict
         meta.pop("time", None)
+        # What SXS did to this file (centre-of-mass correction, memory), from
+        # the sidecar sxs parsed while loading it, under the key sxs itself
+        # registers modifications in.  waveform.frame.harmonize undoes these.
+        json_data = getattr(raw_obj, "json_data", None)
+        if json_data is not None:
+            meta["modifications"] = deepcopy(json_data.get("modifications", {}))
         # `metadata`, not `sim_metadata`: WaveformModes.sim_metadata reads
         # _metadata["metadata"], which is the key waveform/loaders.py sets for
         # RIT and MAYA.  Passing it under a different name left every SXS
