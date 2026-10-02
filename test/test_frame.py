@@ -281,16 +281,17 @@ def test_harmonize_reads_the_sidecar_sxs_attaches():
 
 
 @pytest.mark.requires_data
-@pytest.mark.parametrize("sim", ["SXS:BBH:0160", "SXS:BBH:0003"])
-def test_get_carries_the_record_of_the_file_it_loaded(sim):
-    """A current ID, and a deprecated one ``get`` follows to its successor."""
+@pytest.mark.parametrize("sim, lev", [("SXS:BBH:0160", 3), ("SXS:BBH:0003", None)])
+def test_get_carries_the_record_of_the_file_it_loaded(sim, lev):
+    """A lower level, and a deprecated ID ``get`` follows to its successor."""
     from nrcats import load_catalog
 
     try:
-        w = load_catalog("SXS").get(sim, download=False)
+        w = load_catalog("SXS").get(sim, lev=lev, download=False)
     except Exception as exc:  # noqa: BLE001 - any failure means "no data here"
         pytest.skip(f"{sim} unavailable: {type(exc).__name__}: {exc}")
     # sxs cannot load the strain without its sidecar, so this one is cached
-    expected = frame.read_sidecar(sim)["modifications"]
+    location = sim if lev is None else f"{sim}/Lev{lev}"
+    expected = frame.read_sidecar(location)["modifications"]
     assert expected["transform"]["boost_velocity"]
     assert w._metadata["modifications"] == expected
