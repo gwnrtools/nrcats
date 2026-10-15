@@ -8,14 +8,14 @@ from dataclasses import dataclass
 
 import numpy as np
 import spherical
-from pycbc.types import FrequencySeries as pycbc_FrequencySeries
 from pycbc.types import TimeSeries as pycbc_TimeSeries
 from sxs import TimeSeries as sxs_TimeSeries
 
 #: Minimum number of cycles at the *lower edge* of the integration band that the
 #: common time window must contain for the band to be resolvable.
 #:
-#: Below one cycle at the band edge ``pycbc.filter.match`` returns a bare NaN
+#: Below one cycle at the band edge the window resolves nothing there, and a
+#: real-series filter such as ``pycbc.filter.match`` returns a bare NaN
 #: (measured: the transition sits at ``T * f_lower ≈ 1``).  The default carries a
 #: factor-of-two margin above that boundary.  It is deliberately *not* tuned to
 #: make any particular sample pass: matches computed at ``K = 1`` and ``K = 2``
@@ -348,9 +348,9 @@ def compute_mode_match_detailed(
     *lowers* the cutoff for ``m=1`` by a factor of two.  That mapping is
     physically correct but presumes the waveform extends to the lower
     frequency.  For a short waveform it does not: the integral then runs over a
-    band where one input has no support, the normalisation degenerates, and
-    ``pycbc.filter.match`` returns a bare NaN.  Measured, the transition sits at
-    ``overlap * f_lower ≈ 1`` cycle.
+    band where one input has no support, and in a real-series filter such as
+    ``pycbc.filter.match`` the normalisation degenerates and the result is a
+    bare NaN.  Measured, the transition sits at ``overlap * f_lower ≈ 1`` cycle.
 
     Discarding the simulation is the wrong remedy, because the failure is
     per-mode: at the duration where ``(2,1)`` fails, ``(2,2)``, ``(4,4)`` and
@@ -390,8 +390,6 @@ def compute_mode_match_detailed(
     -------
     ModeMatchResult
     """
-    from pycbc.filter import matched_filter_core, sigmasq
-    from .detectors import psd_from_name
     from .modes_worker import _interpolated_peak_abs
 
     # np.asarray, not np.array: pycbc TimeSeries wraps a numpy buffer whose
@@ -445,7 +443,7 @@ def compute_mode_match_detailed(
 
     # 4. Wrap the slices back into pycbc TimeSeries
     # We can safely discard the epoch because we've manually aligned the physical window,
-    # and the filter maximises over the time shift whatever the epoch value.
+    # and the filter below maximises over the time shift regardless of the epoch value.
     h_nr_sliced = pycbc_TimeSeries(arr_nr[slice_nr], delta_t=h_nr.delta_t)
     h_sur_sliced = pycbc_TimeSeries(arr_sur[slice_sur], delta_t=h_sur.delta_t)
 
@@ -471,7 +469,6 @@ def compute_mode_match_detailed(
     f_floor = (min_cycles / overlap) if min_cycles > 0 else 0.0
 
     grid_f = np.arange(length_f) * delta_f
-    resampled = None
     psd_floor = 0.0
     if psd is not None:
         # Resample onto this grid rather than assuming it matches, exactly as
@@ -487,7 +484,6 @@ def compute_mode_match_detailed(
         # raise the cutoff to where the PSD actually has support, so the band
         # reported is the band integrated.
         usable = np.isfinite(resampled) & (resampled > 0)
-        resampled = np.where(usable, resampled, np.inf)
         in_band = usable & (grid_f > 0)
         if not in_band.any():
             return _fail("no_psd_support", f_lower_mode, overlap, cycles)
@@ -501,50 +497,41 @@ def compute_mode_match_detailed(
     if n_bins < MIN_BINS_IN_BAND:
         return _fail("insufficient_bins", f_lower_mode, overlap, cycles)
 
-    if resampled is None:
-        psd_used = psd_from_name(psd_name, length_f, delta_f, f_lower_used)
-    else:
-        psd_used = pycbc_FrequencySeries(resampled, delta_f=delta_f)
-
-    # pycbc.filter.match builds a real-to-complex FFT internally and raises
-    # "For C2C FFT, len(outvec) must be nbatch*size" if handed a complex series,
-    # so the complex mode cannot be passed through to the filter itself.
+    # The filter is a complex inner product over both signs of frequency,
     #
-    # It does not need to be.  The complex series is what everything *upstream*
-    # requires -- the merger peak, the cross-correlation lag and the taper are
-    # all defined on the amplitude envelope |h_lm|, which the real part alone
-    # cannot give (Re h_lm passes through zero every half cycle).  The filter is
-    # the one step that is indifferent: for h_lm = A e^{-i phi}, Re(h_lm) is
-    # A cos(phi), and match() maximises over a constant phase offset, so the
-    # whole family A cos(phi + phi_0) -- every real projection of the mode --
-    # returns the same value.  Taking the real part here therefore discards
-    # nothing the match could have used.
-    h1_re = h1.real() if h1.kind == "complex" else h1
-    h2_re = h2.real() if h2.kind == "complex" else h2
-
-    # PyCBC's filter, read at the true peak of its SNR series.  The time shift is
-    # the one free parameter here that is continuous while the data are sampled.
-    # match() reads the peak at the samples, or with subsample_interpolation from
-    # a parabola through three of them.  The discrete peak was the sample-rate
-    # sensitivity of findings 5k (the SXS (2,2) median moved by a factor of 2.5
-    # between 4096 and 16384 Hz); the parabola left a smaller one, findings 5bj:
-    # SXS:BBH:1155's (2,2) against NRSur7dq4 at M = 40 read 1.0147e-5 at 16384 Hz
-    # against a converged 9.9126e-6.  Exact, 16384 and 32768 Hz agree to 5e-7 and
-    # 4096 Hz is within 1%.  The sphere-averaged, strain and polarisation matches
-    # use the same peak search, so the measures stay comparable.
+    #     <a, b>(t_c) = sum_f  a~(f) b~*(f) e^{2 pi i f t_c} / S_n(|f|),
     #
-    # Not optimized_match, which searches the same continuous shift: its Brent
-    # search is not confined to the peak it starts on, and can end on a lower one
-    # or below the sample it started from.  Of 290,780 mode matches of the paper's
-    # aligned-spin simulations at 10-80 Msun, it is low in 2,738 at 4096 Hz, by up
-    # to 0.29, and in 82 at 16384 Hz, by up to 3.1e-3; elsewhere the two agree.
-    band = dict(
-        psd=psd_used,
-        low_frequency_cutoff=f_lower_used,
-        high_frequency_cutoff=f_upper,
+    # normalised and maximised in modulus over t_c, which maximises exactly
+    # over a constant phase.  The real part of a mode is not enough: at f > 0,
+    # FT[Re h](f) = (h~(f) + h~*(-f)) / 2, so a constant phase e^{i phi_0}
+    # rotates the two terms in opposite directions.  That is not an overall
+    # phase whenever the mode has content at both signs of frequency (merger
+    # and ringdown, weak modes such as (2,1), short segments), and a real-part
+    # filter such as pycbc.filter.match then depends on phi_0.  Measured on
+    # NRSur7dq4 against itself times e^{i phi_0}: (2,1) mismatch 4-6e-4 over
+    # the full waveform and 1e-3 over its last 0.1 s, instead of 0.
+    #
+    # The time shift is the one free parameter here that is continuous while the
+    # data are sampled, so the peak is read exactly between the samples.  The
+    # discrete peak was the sample-rate sensitivity of findings 5k (the SXS (2,2)
+    # median moved by a factor of 2.5 between 4096 and 16384 Hz); a parabola
+    # through three samples left a smaller one, findings 5bj: SXS:BBH:1155's
+    # (2,2) against NRSur7dq4 at M = 40 reads 9.894e-6 with it at 16384 Hz.  Exact,
+    # it is 9.6636e-6, 32768 Hz agrees to 2e-6 and 4096 Hz is within 1%.  The
+    # sphere-averaged, strain and polarisation matches use the same peak search,
+    # so the measures stay comparable.
+    delta_t = float(h1.delta_t)
+    spectrum_nr = np.fft.fft(np.asarray(h1, dtype=complex))
+    spectrum_model = np.fft.fft(np.asarray(h2, dtype=complex))
+    inverse_psd = _inverse_psd(psd, psd_name, None, f_lower_used, f_hi, delta_t, n_fft)
+    norm_nr = np.sqrt(np.sum(np.abs(spectrum_nr) ** 2 * inverse_psd))
+    norm_model = np.sqrt(np.sum(np.abs(spectrum_model) ** 2 * inverse_psd))
+    if not (norm_nr > 0 and norm_model > 0):
+        return _fail("zero_norm", f_lower_mode, overlap, cycles)
+    correlation = (
+        np.fft.ifft(spectrum_nr * np.conj(spectrum_model) * inverse_psd) * n_fft
     )
-    snr, _, norm = matched_filter_core(h1_re, h2_re, **band)
-    mm = _interpolated_peak_abs(snr) * norm / np.sqrt(sigmasq(h2_re, **band))
+    mm = _interpolated_peak_abs(correlation) / (norm_nr * norm_model)
     return ModeMatchResult(
         match=float(mm),
         reason=reason,
@@ -573,8 +560,10 @@ def compute_mode_match(
     signature and return type are unchanged from earlier versions.
 
     Both inputs should be the *complex* strain mode, sampled at the same
-    ``delta_t``.  The function pads to the next power-of-two, builds a PSD at
-    the matching frequency resolution, and filters with PyCBC.
+    ``delta_t``.  The function pads to the next power-of-two and computes the
+    noise-weighted complex inner product over both signs of frequency,
+    maximised over time and phase (see the note in
+    :func:`compute_mode_match_detailed`).
 
     Parameters
     ----------

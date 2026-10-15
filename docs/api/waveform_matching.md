@@ -185,9 +185,9 @@ what the common time window can resolve.
 > *lowers* the cutoff for ``m=1`` by a factor of two.  That mapping is
 > physically correct but presumes the waveform extends to the lower
 > frequency.  For a short waveform it does not: the integral then runs over a
-> band where one input has no support, the normalisation degenerates, and
-> ``pycbc.filter.match`` returns a bare NaN.  Measured, the transition sits at
-> ``overlap * f_lower ≈ 1`` cycle.
+> band where one input has no support, and in a real-series filter such as
+> ``pycbc.filter.match`` the normalisation degenerates and the result is a
+> bare NaN.  Measured, the transition sits at ``overlap * f_lower ≈ 1`` cycle.
 > 
 > Discarding the simulation is the wrong remedy, because the failure is
 > per-mode: at the duration where ``(2,1)`` fails, ``(2,2)``, ``(4,4)`` and
@@ -230,8 +230,10 @@ numeric match, for callers that do not need the failure reason.  The
 signature and return type are unchanged from earlier versions.
 
 Both inputs should be the *complex* strain mode, sampled at the same
-``delta_t``.  The function pads to the next power-of-two, builds a PSD at
-the matching frequency resolution, and filters with PyCBC.
+``delta_t``.  The function pads to the next power-of-two and computes the
+noise-weighted complex inner product over both signs of frequency,
+maximised over time and phase (see the note in
+:func:`compute_mode_match_detailed`).
 
 #### Parameters
 

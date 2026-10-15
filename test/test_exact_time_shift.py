@@ -2,9 +2,8 @@
 
 The correlation of two band-limited series is band-limited and periodic, so its
 DFT interpolant is its value at any fractional lag.  ``_band_limited_peak``
-maximises that interpolant, for every match; the per-mode one takes its
-correlation from pycbc's filter.  A parabola through three samples (pycbc's
-``subsample_interpolation``, and this package's helper before) left
+maximises that interpolant, for every match.  A parabola through three samples
+(pycbc's ``subsample_interpolation``, and this package's helper before) left
 SXS:BBH:1155's (2,2) against NRSur7dq4 at M = 40 2.4% high at 16384 Hz (findings
 5bj in the catalog-comparison-paper repo).
 
@@ -133,27 +132,6 @@ def test_mode_match_finds_a_fractional_shift(frac):
     a = TimeSeries(h, delta_t=1.0 / 4096)
     b = TimeSeries(_shift(h, frac), delta_t=1.0 / 4096)
     assert 1.0 - M.compute_mode_match(a, b, 20.0) < 1e-7
-
-
-def test_mode_match_equals_pycbcs_optimized_match(monkeypatch):
-    """Where pycbc's search stays on the peak it starts on, the two agree."""
-    import pycbc.filter
-
-    core, seen = pycbc.filter.matched_filter_core, []
-
-    def record(a, b, **kw):
-        seen.append((a, b, kw))
-        return core(a, b, **kw)
-
-    monkeypatch.setattr(pycbc.filter, "matched_filter_core", record)
-    h = _chirp()
-    detuned = _shift(h * np.exp(0.3j * np.linspace(-1, 1, h.size) ** 2), 0.4)
-    a, b = (TimeSeries(x, delta_t=1.0 / 4096) for x in (h, detuned))
-    got = M.compute_mode_match(a, b, 20.0)
-    ((a, b, kw),) = seen
-    want, _ = pycbc.filter.optimized_match(a, b, **kw)
-    assert got == pytest.approx(want, abs=1e-11)
-    assert 1.0 - want > 1e-4
 
 
 @pytest.mark.parametrize("frac", [0.25, 0.5, -0.37])
