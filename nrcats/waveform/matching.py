@@ -990,10 +990,10 @@ class StrainMatchResult:
 def sylm(ell: int, em: int, inclination: float, azimuth: float = 0.0) -> complex:
     """Spin-weight -2 spherical harmonic ``{}_{-2}Y_{lm}(iota, phi)``.
 
-    Thin wrapper over LAL so that every caller in this package uses one
-    convention.  ``spherical`` is also a dependency here but indexes its
-    harmonics differently, and mixing the two is exactly the kind of silent
-    convention error this function exists to prevent.
+    Thin wrapper over LAL so that every caller in this package goes through
+    one function.  ``spherical`` returns the same values (to 1e-14 for
+    ell <= 8, pinned by ``test_sylm_agrees_with_spherical``) but as an array
+    over all modes for a quaternion, not one mode at a pair of angles.
     """
     import lal
 
@@ -1311,7 +1311,7 @@ def compute_strain_match(
 
 @dataclass(frozen=True)
 class PolarizationMatchResult:
-    """Outcome of a fixed-orientation comparison of the two polarisations.
+    r"""Outcome of a fixed-orientation comparison of the two polarisations.
 
     Attributes
     ----------
@@ -1398,14 +1398,14 @@ def compute_polarization_match(
     taper_fraction: float = TAPER_FRACTION,
     n_psi: int = 0,
 ) -> PolarizationMatchResult:
-    r"""Match :math:`h_+` and :math:`h_	imes` separately at one orientation.
+    r"""Match :math:`h_+` and :math:`h_\times` separately at one orientation.
 
     Builds the complex strain from each mode set at the given inclination and
     coalescence phase,
 
     .. math::
 
-        h = h_+ - i h_	imes = \sum_{\ell m} h_{\ell m}\,
+        h = h_+ - i h_\times = \sum_{\ell m} h_{\ell m}\,
             {}_{-2}Y_{\ell m}(\iota, \varphi),
 
     and matches the two real polarisations one at a time, maximising over the
