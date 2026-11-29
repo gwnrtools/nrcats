@@ -100,7 +100,7 @@ Outcome of a fixed-orientation comparison of the two polarisations.
 | `match_plus_quadrature, match_cross_quadrature` | `float` | The same maximised over the time shift *and a quadrature phase of that one real series*, which is what ``pycbc.filter.match`` reports for a real template. Always at least the value above. This is **not** a marginalisation over the polarisation angle: rotating the basis mixes :math:`h_+` and :math:`h_\times` into each other, and a phase of :math:`h_+` alone undoes that only where the two are quadratures of each other. For the polarisation-angle-maximised number use :func:`compute_strain_match`, whose ``alpha`` is exactly that rotation. |
 | `inclination, coa_phase` | `float` | The orientation the comparison was made at, in radians. |
 | `match_plus_best_psi, best_psi` | `float` | With ``n_psi``, the largest :math:`h_+` match over a rotation of the polarisation basis, and the rotation that achieves it in radians on [0, pi). This is the diagnostic that says whether a fixed-basis disagreement is a real waveform difference or an unaccounted basis convention: if ``best_psi`` takes the same value across a population, it is a convention and can be removed; if it scatters, no absolute orientation is available and the fixed-basis columns say nothing (catalog-comparison-paper findings 5aj). |
-| `time_shift_plus, time_shift_cross` | `float` | Time offset of the fixed-phase match in seconds, relative to the alignment of the merger peaks and to the nearest sample; the match itself is the peak between samples. |
+| `time_shift_plus, time_shift_cross` | `float` | Time offset of the fixed-phase match in seconds, relative to the alignment of the merger peaks. |
 | `n_bins` | `int` | Frequency bins inside the band. |
 | `failure` | `str or None` | Reason, when the match could not be computed. |
 
@@ -231,7 +231,7 @@ signature and return type are unchanged from earlier versions.
 
 Both inputs should be the *complex* strain mode, sampled at the same
 ``delta_t``.  The function pads to the next power-of-two, builds a PSD at
-the matching frequency resolution, and calls ``pycbc.filter.match()``.
+the matching frequency resolution, and filters with PyCBC.
 
 #### Parameters
 
@@ -503,7 +503,7 @@ and returns the noise-weighted match maximised over :math:`\alpha`,
 | `psd` | `pycbc.types.FrequencySeries` | Supply to override ``psd_name``. Resampled onto the internal grid. |
 | `f_lower` | `float` | Band in Hz. ``f_upper`` defaults to Nyquist. Note ``f_lower`` here is the *strain* band edge and should be the (2,2) cutoff, not a value scaled by ``\|m\|/2``: the mode-wise scaling in :func:`mode_f_lower` exists because each mode is filtered separately, whereas the coherent strain carries every mode at once. |
 | `f_upper` | `float` | Band in Hz. ``f_upper`` defaults to Nyquist. Note ``f_lower`` here is the *strain* band edge and should be the (2,2) cutoff, not a value scaled by ``\|m\|/2``: the mode-wise scaling in :func:`mode_f_lower` exists because each mode is filtered separately, whereas the coherent strain carries every mode at once. |
-| `n_beta` | `int` | Coarse ``beta`` grid size; refined locally afterwards. |
+| `n_beta` | `int` | Coarse ``beta`` grid size; refined afterwards. |
 | `taper_fraction` | `float` | Start-only taper, as elsewhere in this module. 0 disables. |
 | `symmetrize` | `bool` | Fill in absent ``m < 0`` modes via :func:`complete_negative_m`. Leave on for non-precessing systems and **off** for precessing ones. |
 
