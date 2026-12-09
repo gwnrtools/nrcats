@@ -4,6 +4,8 @@
 [![Docs](https://github.com/gwnrtools/nrcats/actions/workflows/docs.yml/badge.svg)](https://gwnrtools.github.io/nrcats/)
 [![Code coverage](https://gwnrtools.github.io/nrcats/cov_badge.svg)](https://gwnrtools.github.io/nrcats/)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![PyPI version](https://img.shields.io/pypi/v/nrcats)](https://pypi.org/project/nrcats/)
+[![License](https://img.shields.io/pypi/l/nrcats)](https://pypi.org/project/nrcats/)
 
 A stable, unified Python interface to public numerical-relativity (NR) binary black-hole
 waveform catalogs, serving three overlapping communities:
