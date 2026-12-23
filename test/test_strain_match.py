@@ -172,6 +172,23 @@ def test_azimuth_average_is_symmetric_under_argument_swap():
     assert len(fwd["per_azimuth"]) == 8
 
 
+def test_sylm_agrees_with_spherical():
+    """The other spherical-harmonic library this package uses, so a pattern
+    from one may multiply modes rotated by the other."""
+    import quaternionic
+    import spherical
+
+    wigner = spherical.Wigner(8)
+    for iota, phi in ((0.0, 0.0), (0.7, 0.4), (2.9, 5.1), (np.pi, 1.0)):
+        R = quaternionic.array.from_spherical_coordinates(iota, phi)
+        Y = wigner.sYlm(-2, R)
+        for ell in range(2, 9):
+            for m in range(-ell, ell + 1):
+                assert sylm(ell, m, iota, phi) == pytest.approx(
+                    Y[spherical.Yindex(ell, m)], abs=1e-13
+                )
+
+
 def test_sylm_is_the_lal_convention():
     """Guard the harmonic convention: mixing two would be silent and fatal."""
     assert sylm(2, 2, 0.0, 0.0) == pytest.approx(np.sqrt(5 / (64 * np.pi)) * 4)
