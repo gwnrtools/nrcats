@@ -54,9 +54,9 @@ def _band_limited_peak(q, part="abs"):
     carry signal.  It replaces a parabola through three samples
     (:func:`_parabolic_peak`), whose error is small but not negligible against
     the mismatches it reports: on SXS:BBH:1155's (2,2) against NRSur7dq4 at
-    M = 40 the parabola left 16384 Hz 2.4% above the converged 9.9126e-6 (a
+    M = 40 the parabola left 16384 Hz 2.4% above the converged 9.6636e-6 (a
     sample-rate dependence the catalog-comparison-paper's findings 5bj traced
-    to it); evaluated exactly, 16384 and 32768 Hz agree to 5e-7.
+    to it); evaluated exactly, 16384 and 32768 Hz agree to 2e-6.
 
     The largest sample need not belong to the highest peak: ``Re q`` has a peak
     every carrier cycle, and ``|q|`` several when the band reaches the Nyquist
@@ -525,6 +525,20 @@ def get_td_waveform(
         return wfm.to_pycbc(np.conjugate(h))
 
 
+def _mode_series(val):
+    """One mode of a dict: a series, or PyCBC's ``(Re h_lm, Im h_lm)`` pair joined.
+
+    ``pycbc.waveform.get_td_waveform_modes`` returns the pair.  Its first element
+    alone is not the mode: a match against it loses the sense of rotation and
+    depends on the phase of the mode.
+    """
+    if not isinstance(val, (tuple, list)):
+        return val
+    if len(val) == 2 and not np.iscomplexobj(val[0]):
+        return val[0] + 1j * val[1]
+    return val[0]
+
+
 def match_single_mode(
     wfm,
     other,
@@ -575,8 +589,7 @@ def match_single_mode(
     if isinstance(other, dict):
         if (ell, em) not in other:
             raise KeyError(f"Mode ({ell}, {em}) not found in other waveform dict.")
-        val = other[(ell, em)]
-        h2 = val[0] if isinstance(val, (tuple, list)) else val
+        h2 = _mode_series(other[(ell, em)])
     else:
         h2 = other.get_mode(
             ell,
@@ -665,7 +678,7 @@ def match_sphere_averaged(
             delta_t_seconds=delta_t,
         )
         if isinstance(other, dict):
-            h2_ts_dict[(ell, m)] = other[(ell, m)]
+            h2_ts_dict[(ell, m)] = _mode_series(other[(ell, m)])
         else:
             h2_ts_dict[(ell, m)] = other.get_mode(
                 ell,
@@ -972,8 +985,7 @@ def match_sphere_averaged_bms_maximized(
 
     def _get(src, ell, m):
         if isinstance(src, dict):
-            val = src[(ell, m)]
-            return val[0] if isinstance(val, (tuple, list)) else val
+            return _mode_series(src[(ell, m)])
         return src.get_mode(
             ell,
             m,

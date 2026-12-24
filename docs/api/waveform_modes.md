@@ -468,7 +468,7 @@ to that function, which performs the match itself.
 
 | Name | Type | Description |
 |---|---|---|
-| `other` | `WaveformModes or dict` | The second waveform. A dict maps ``(ell, em)`` to a PyCBC TimeSeries (or a tuple whose first element is one). |
+| `other` | `WaveformModes or dict` | The second waveform. A dict maps ``(ell, em)`` to the complex mode as a PyCBC TimeSeries, or to the ``(Re h_lm, Im h_lm)`` pair that ``pycbc.waveform.get_td_waveform_modes`` returns. |
 | `ell` | `int` | Spherical harmonic indices. |
 | `em` | `int` | Spherical harmonic indices. |
 | `psd` | `pycbc.types.FrequencySeries or None` | One-sided noise PSD. Resampled onto the grid actually integrated, so its ``delta_f`` need not match. Pass ``None`` to build one from ``psd_name`` instead. |
@@ -598,7 +598,7 @@ active/passive SO(3) coordinate rotation of the source frame.
 
 | Name | Type | Description |
 |---|---|---|
-| `other` | `WaveformModes or dict` | The second waveform to compare against. Can be a `WaveformModes` object or a dict of PyCBC TimeSeries modes. |
+| `other` | `WaveformModes or dict` | The second waveform to compare against. Can be a `WaveformModes` object or a dict of modes, as :meth:`match_single_mode` takes. |
 | `psd` | `pycbc.types.FrequencySeries or None` | One-sided noise power spectral density (PSD). Resampled onto the frequency grid actually integrated, so its ``delta_f`` need not match anything; pass ``None`` to build one from ``psd_name``. |
 | `f_lower` | `float` | Lower frequency cutoff in Hz. Raised if the common window cannot resolve it, or if the PSD has no support that low. |
 | `f_upper` | `float` | Upper frequency cutoff in Hz. If None, the Nyquist frequency of the PSD is used. |

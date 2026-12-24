@@ -156,7 +156,8 @@ for (ell, em) in SURROGATE_MODES:
 
 `compute_mode_match()` maximizes over relative time and phase shifts and weights by the
 chosen detector noise PSD; a match of 1 means the surrogate reproduces the NR mode
-perfectly up to time/phase/amplitude conventions.
+perfectly up to a time shift, a constant phase and the amplitude. Pass the complex modes,
+both in the same convention: a mode matches its complex conjugate close to zero.
 
 ## Step 6 (optional): Optimize over frame rotations
 

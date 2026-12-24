@@ -17,7 +17,7 @@ import nrcats as nrcat
 from mayawaves.utils.catalogutils import Catalog as MWCatalog
 import pycbc.waveform as wf
 import pycbc.psd
-from pycbc.filter import match
+from nrcats.waveform.matching import compute_mode_match, mode_f_lower
 import multiprocessing
 import argparse
 
@@ -168,17 +168,19 @@ def process_rit_simulation(one_sim):
     sim_matches = {}
     for el, em in wfm_rit.LM:
         el, em = int(el), int(em)
-        mode_relax_rit = modes_relax_rit[(el, em)].real()
-        mode_rit = modes_rit[(el, em)].real()
-        mode_relax_rit.append_zeros(length_t - len(mode_relax_rit))
-        mode_rit.append_zeros(length_t - len(mode_rit))
+        mode_relax_rit = modes_relax_rit[(el, em)]
+        mode_rit = modes_rit[(el, em)]
         # Plot NR data if we are making a figure for this mode
         if fig and (el, em) in mode_ax_map:
             ax = mode_ax_map[(el, em)]
-            ax.plot(mode_rit.sample_times, mode_rit, label=one_sim.replace("_", "-"))
+            ax.plot(
+                mode_rit.sample_times,
+                mode_rit.real(),
+                label=one_sim.replace("_", "-"),
+            )
             ax.plot(
                 mode_relax_rit.sample_times,
-                mode_relax_rit,
+                mode_relax_rit.real(),
                 label=one_sim.replace("_", "-") + " (relaxed)",
             )
             ax.set_title(f"l={el}, m={em}")
@@ -191,35 +193,40 @@ def process_rit_simulation(one_sim):
             if (el, em) not in modes[app][0]:
                 print(f"Skipping mode {el, em} as {app} does not provide it...")
                 continue
-            mode_relax_model = modes[app][0][(el, em)][0]
-            mode_relax_model.append_zeros(length_t - len(mode_relax_model))
-            mode_model = modes[app][1][(el, em)][0]
-            mode_model.append_zeros(length_t - len(mode_model))
+            # pycbc returns each mode as (Re h_lm, Im h_lm)
+            re_lm, im_lm = modes[app][0][(el, em)]
+            mode_relax_model = re_lm + 1j * im_lm
+            re_lm, im_lm = modes[app][1][(el, em)]
+            mode_model = re_lm + 1j * im_lm
 
-            mm_relax = match(
-                mode_relax_model,
+            mm_relax = compute_mode_match(
                 mode_relax_rit,
+                mode_relax_model,
+                mode_f_lower(one_sim_relax_f_lower, em),
                 psd=psd,
-                low_frequency_cutoff=one_sim_relax_f_lower * abs(em / 2),
             )
-            mm = match(
-                mode_model,
+            mm = compute_mode_match(
                 mode_rit,
+                mode_model,
+                mode_f_lower(one_sim_initial_f_lower, em),
                 psd=psd,
-                low_frequency_cutoff=one_sim_initial_f_lower * abs(em / 2),
             )
-            print(
-                f"Match of mode {el, em} with {app}: {float(mm_relax[0]), float(mm[0])}"
-            )
-            sim_matches[(el, em)] = (float(mm_relax[0]), float(mm[0]))
+            print(f"Match of mode {el, em} with {app}: {mm_relax, mm}")
+            sim_matches[(el, em)] = (mm_relax, mm)
 
             # Plot this simulation, this mode
             if fig and (el, em) in mode_ax_map:
                 ax = mode_ax_map[(el, em)]
-                ax.plot(mode_model.sample_times, mode_model, ls="--", lw=0.5, label=app)
+                ax.plot(
+                    mode_model.sample_times,
+                    mode_model.real(),
+                    ls="--",
+                    lw=0.5,
+                    label=app,
+                )
                 ax.plot(
                     mode_relax_model.sample_times,
-                    mode_relax_model,
+                    mode_relax_model.real(),
                     ls="--",
                     lw=0.5,
                     label=app + " (relaxed)",

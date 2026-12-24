@@ -212,6 +212,43 @@ def test_missing_mode_still_raises(wfm, psd):
         )
 
 
+def _as_pairs(modes):
+    """Modes as pycbc.waveform.get_td_waveform_modes returns them."""
+    return {lm: (h.real(), h.imag()) for lm, h in modes.items()}
+
+
+def test_pycbcs_mode_pairs_are_joined():
+    """(Re h_lm, Im h_lm) is one complex mode.  Its first element alone was
+    matched, and the sphere-averaged match could not read the pair at all."""
+    w = _chirp_wfm(n_times=1024, ell_max=2)
+    other = _mode_dict(_chirp_wfm(n_times=1024, ell_max=2, seed=1))
+    kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
+
+    single = [
+        w.match_single_mode(d, 2, 1, None, F_LOWER, **kw)
+        for d in (other, _as_pairs(other))
+    ]
+    assert single[0] == pytest.approx(single[1], rel=1e-14)
+    # against itself, so that the rotation search starts at its answer
+    sphere = w.match_sphere_averaged(_as_pairs(_mode_dict(w)), None, F_LOWER, **kw)
+    assert sphere == pytest.approx(1.0, abs=1e-9)
+
+
+def test_the_bms_search_joins_mode_pairs():
+    pytest.importorskip("scri")
+    w = _chirp_wfm(n_times=512, ell_max=2)
+    got = w.match_sphere_averaged_bms_maximized(
+        _as_pairs(_mode_dict(w)),
+        None,
+        F_LOWER,
+        j_max=0,
+        delta_t=DT,
+        total_mass=M_TOT,
+        distance=1.0,
+    )
+    assert got == pytest.approx(1.0, abs=1e-6)
+
+
 # ------------------------------------------------------------ sphere averaged
 
 
