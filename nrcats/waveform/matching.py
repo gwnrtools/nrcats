@@ -390,8 +390,9 @@ def compute_mode_match_detailed(
     -------
     ModeMatchResult
     """
-    from pycbc.filter import match as pycbc_match
+    from pycbc.filter import matched_filter_core, sigmasq
     from .detectors import psd_from_name
+    from .modes_worker import _interpolated_peak_abs
 
     # np.asarray, not np.array: pycbc TimeSeries wraps a numpy buffer whose
     # __array__ predates the numpy-2 copy keyword, so np.array() emits a
@@ -444,7 +445,7 @@ def compute_mode_match_detailed(
 
     # 4. Wrap the slices back into pycbc TimeSeries
     # We can safely discard the epoch because we've manually aligned the physical window,
-    # and pycbc_match will optimize the exact time-shift regardless of the epoch value.
+    # and the filter maximises over the time shift whatever the epoch value.
     h_nr_sliced = pycbc_TimeSeries(arr_nr[slice_nr], delta_t=h_nr.delta_t)
     h_sur_sliced = pycbc_TimeSeries(arr_sur[slice_sur], delta_t=h_sur.delta_t)
 
@@ -521,24 +522,29 @@ def compute_mode_match_detailed(
     h1_re = h1.real() if h1.kind == "complex" else h1
     h2_re = h2.real() if h2.kind == "complex" else h2
 
-    # subsample_interpolation=True: without it match() reports the largest
-    # sample of the SNR time series, quantizing the time shift to one sample.
-    # The error that introduces grows as the mismatch shrinks -- a sharper peak
-    # is worse approximated by its nearest sample -- so it contaminates exactly
-    # the small-mismatch regime the catalog comparison lives in.  It is the
-    # mechanism behind the sample-rate sensitivity of findings 5k: the SXS
-    # (2,2) median moved by a factor of 2.5 between 4096 and 16384 Hz with
-    # nothing near Nyquist, and the approach was not even monotone.  The
-    # sphere-averaged matches maximize over time themselves and get the same
-    # correction from _interpolated_peak_abs(), so the two remain comparable.
-    mm, _ = pycbc_match(
-        h1_re,
-        h2_re,
+    # PyCBC's filter, read at the true peak of its SNR series.  The time shift is
+    # the one free parameter here that is continuous while the data are sampled.
+    # match() reads the peak at the samples, or with subsample_interpolation from
+    # a parabola through three of them.  The discrete peak was the sample-rate
+    # sensitivity of findings 5k (the SXS (2,2) median moved by a factor of 2.5
+    # between 4096 and 16384 Hz); the parabola left a smaller one, findings 5bj:
+    # SXS:BBH:1155's (2,2) against NRSur7dq4 at M = 40 read 1.0147e-5 at 16384 Hz
+    # against a converged 9.9126e-6.  Exact, 16384 and 32768 Hz agree to 5e-7 and
+    # 4096 Hz is within 1%.  The sphere-averaged, strain and polarisation matches
+    # use the same peak search, so the measures stay comparable.
+    #
+    # Not optimized_match, which searches the same continuous shift: its Brent
+    # search is not confined to the peak it starts on, and can end on a lower one
+    # or below the sample it started from.  Of 290,780 mode matches of the paper's
+    # aligned-spin simulations at 10-80 Msun, it is low in 2,738 at 4096 Hz, by up
+    # to 0.29, and in 82 at 16384 Hz, by up to 3.1e-3; elsewhere the two agree.
+    band = dict(
         psd=psd_used,
         low_frequency_cutoff=f_lower_used,
         high_frequency_cutoff=f_upper,
-        subsample_interpolation=True,
     )
+    snr, _, norm = matched_filter_core(h1_re, h2_re, **band)
+    mm = _interpolated_peak_abs(snr) * norm / np.sqrt(sigmasq(h2_re, **band))
     return ModeMatchResult(
         match=float(mm),
         reason=reason,
@@ -568,7 +574,7 @@ def compute_mode_match(
 
     Both inputs should be the *complex* strain mode, sampled at the same
     ``delta_t``.  The function pads to the next power-of-two, builds a PSD at
-    the matching frequency resolution, and calls ``pycbc.filter.match()``.
+    the matching frequency resolution, and filters with PyCBC.
 
     Parameters
     ----------
@@ -914,15 +920,25 @@ def interpolate_in_amp_phase(obj, new_time, k=3, kind=None):
 
 
 #: Number of ``beta`` samples in the coarse scan.  2pi/720 = 8.7e-3 rad, refined
-#: afterwards by a local grid, so this only has to be fine enough not to miss
+#: afterwards, so this only has to be fine enough not to miss
 #: the global peak of a trigonometric polynomial of degree ``max|m|`` (<= 4 for
 #: the modes this package carries, hence at most 8 maxima in [0, 2pi)).
 STRAIN_MATCH_N_BETA = 720
 
-#: Cap on the number of time samples entered into the full (beta, t_c) grid
-#: after pruning.  The pruning below is exact; this is the fallback when it
-#: fails to bite, and 2e4 samples at 4096 Hz is a +-2.4 s window.
-_MAX_TC_SAMPLES = 20000
+#: Time shifts per sample on the coarse (beta, t_c) grid.  Doubled, up to the
+#: maximum, while they leave more than _GRID_LOSS of the match between two of
+#: them: that takes a signal reaching close to Nyquist.
+_TC_OVERSAMPLE = 4
+_MAX_TC_OVERSAMPLE = 32
+_GRID_LOSS = 1e-3
+
+#: Time shifts per block of the (beta, t_c) grid, which bounds its memory.
+_TC_CHUNK = 2048
+
+#: Half-widths of the neighbourhood of a grid point that one local refinement
+#: settles: radians of ``beta`` and samples of ``t_c``.
+_BETA_REACH = 0.3
+_TC_REACH = 0.5
 
 
 @dataclass(frozen=True)
@@ -1159,7 +1175,7 @@ def compute_strain_match(
         exists because each mode is filtered separately, whereas the coherent
         strain carries every mode at once.
     n_beta : int
-        Coarse ``beta`` grid size; refined locally afterwards.
+        Coarse ``beta`` grid size; refined afterwards.
     taper_fraction : float
         Start-only taper, as elsewhere in this module.  0 disables.
     symmetrize : bool
@@ -1223,8 +1239,8 @@ def compute_strain_match(
     if norm_b <= 0 or not np.isfinite(gram.trace().real) or gram.trace().real <= 0:
         return _strain_fail("zero_norm", inclination, azimuth, f_lower, f_hi, n_bins)
 
-    # z_m(t_c) = <c_m shifted by t_c | h^B>, all t_c at once.
-    z = np.stack([pref * np.fft.fft(A[em] * np.conj(B_total) * inv_psd) for em in ms])
+    # z_m(t_c) = <c_m shifted by t_c | h^B> is the transform of this.
+    spec = pref * np.stack([A[em] * np.conj(B_total) * inv_psd for em in ms])
 
     m_arr = np.asarray(ms, dtype=float)
 
@@ -1239,42 +1255,143 @@ def compute_strain_match(
         return np.sqrt(np.maximum(val, 0.0))
 
     betas = np.linspace(0.0, 2.0 * np.pi, int(n_beta), endpoint=False)
+    power = gram.diagonal().real
+    if np.count_nonzero(power > 1e-20 * power.max()) == 1:
+        betas = betas[:1]  # one m, as seen face-on: beta is alpha, so left at 0
     norms = _norm_a(betas)
 
-    # Prune t_c exactly.  sum_m |z_m(t)| bounds the numerator |sum_m e^{i m
-    # beta} z_m(t)| from above for every beta, so a column whose bound cannot
-    # reach a value already achieved cannot host the maximum.  The bound has to
-    # be divided by the *smallest* attainable ||h^A(beta)||, not by ||h^A(0)||:
-    # the m-partial strains are not orthogonal under this inner product, so the
-    # denominator moves with beta, and pruning on the numerator alone discards
-    # columns that a smaller denominator would have promoted.  Measured cost of
-    # getting this wrong: the reported match came out 1.6e-5 below the true
-    # maximum on SXS:BBH:0304.
+    # How far the grid can fall short of the maximum it straddles.  Half a step
+    # away from it in beta and t_c each term of z has turned by at most `turn`
+    # radians, which costs at most turn^2 / 2 of its size; the first-order
+    # changes of numerator and norm cancel there, and what is left of the norm's
+    # is the second line.
     n_min = float(norms.min())
+    half_step = np.pi / n_beta if betas.size > 1 else 0.0
+
+    def _grid_loss(oversample):
+        turn = np.pi / oversample * np.abs(np.fft.fftfreq(n_fft))
+        turn = turn + half_step * np.abs(m_arr)[:, None]
+        dm = (m_arr[:, None] - m_arr) * half_step
+        return float(
+            np.sum(np.abs(spec) * turn**2) / (2 * n_min * norm_b)
+            + np.sum(np.abs(gram) * dm**2) / (4 * n_min**2)
+        )
+
+    # All t_c at once.  Zero-padding the spectrum gives them at `oversample`
+    # shifts per sample, more of them for a signal that reaches Nyquist.
+    oversample = _TC_OVERSAMPLE
+    enough = _GRID_LOSS + _grid_loss(np.inf)
+    while oversample < _MAX_TC_OVERSAMPLE and _grid_loss(oversample) > enough:
+        oversample *= 2
+    loss = _grid_loss(oversample)
+    half = n_fft // 2
+    padded = np.zeros((len(ms), oversample * n_fft), dtype=complex)
+    padded[:, :half], padded[:, -half:] = spec[:, :half], spec[:, -half:]
+    z = np.fft.fft(padded, axis=1)
+
+    # Prune t_c exactly.  sum_m |z_m(t)| bounds the numerator |sum_m e^{i m
+    # beta} z_m(t)| from above for every beta, so a column whose bound falls
+    # short of a value already achieved by more than `loss` cannot lead to the
+    # maximum.  The bound has to be divided by the *smallest* attainable
+    # ||h^A(beta)||, not by ||h^A(0)||: the m-partial strains are not orthogonal
+    # under this inner product, so the denominator moves with beta, and pruning
+    # on the numerator alone discards columns that a smaller denominator would
+    # have promoted.  Measured cost of getting this wrong: the reported match
+    # came out 1.6e-5 below the true maximum on SXS:BBH:0304.
     achieved = float((_numerator(betas[:1], slice(None)) / (norms[0] * norm_b)).max())
-    bound = np.abs(z).sum(axis=0)
-    cols = np.flatnonzero(bound >= achieved * n_min * norm_b)
-    if cols.size > _MAX_TC_SAMPLES:
-        cols = cols[np.argsort(bound[cols])[-_MAX_TC_SAMPLES:]]
-    if cols.size == 0:  # pragma: no cover - the beta = 0 column always survives
-        cols = np.array([int(np.argmax(bound))])
+    bound = np.abs(z).sum(axis=0) / (n_min * norm_b)
+    cols = np.flatnonzero(bound >= achieved - loss)
+    cols = cols[np.argsort(-bound[cols])]
+    grid = []
+    for start in range(0, cols.size, _TC_CHUNK):
+        part = cols[start : start + _TC_CHUNK]
+        if bound[part[0]] < achieved - loss:
+            break
+        ratio = _numerator(betas, part) / (norms[:, None] * norm_b)
+        achieved = max(achieved, float(ratio.max()))
+        bi, ti = np.nonzero(ratio >= achieved - loss)
+        grid.append(np.stack([ratio[bi, ti], betas[bi], part[ti] / oversample]))
+    grid = np.concatenate(grid, axis=1)
 
-    ratio = _numerator(betas, cols) / (norms[:, None] * norm_b)
-    bi = int(np.argmax(ratio) // ratio.shape[1])
+    # Continuous refinement.  Each z_m is a band-limited circular correlation,
+    # so its DFT interpolant gives its exact value at a fractional lag (see
+    # modes_worker._band_limited_peak).
+    #
+    # t_c and beta are nearly degenerate -- for a quasi-circular signal a time
+    # shift looks like a rotation -- so with t_c held on the grid the beta
+    # search compensates, and the best beta can sit ~10 coarse steps from the
+    # grid's (measured: a half-sample shift).  So beta is profiled out: for
+    # each fractional lag the best beta near the grid's, and the lag maximising
+    # that profile, by bounded Brent.  Both reach half a grid step further than
+    # the neighbourhood that is then struck off the grid.
+    from scipy.optimize import minimize_scalar
 
-    # Local refinement.  The fine grid is evaluated over *every* surviving
-    # column, not just the one the coarse grid picked: refining beta at a frozen
-    # t_c is only valid if the optimal t_c is independent of beta, and it is not.
-    step = 2.0 * np.pi / n_beta
-    fine = betas[bi] + np.linspace(-step, step, 65)
-    fine_ratio = _numerator(fine, cols) / (_norm_a(fine)[:, None] * norm_b)
-    fi, ti = np.unravel_index(int(np.argmax(fine_ratio)), fine_ratio.shape)
-    col = cols[ti : ti + 1]
-    beta_applied = float(fine[fi])
-    match = float(min(fine_ratio[fi, ti], 1.0))
+    keep = np.flatnonzero(np.abs(spec).max(axis=0) > 1e-14 * np.abs(spec).max())
+    w = -2j * np.pi * np.fft.fftfreq(n_fft)[keep]
+
+    def _z_at(lag):
+        return spec[:, keep] @ np.exp(w * lag)
+
+    def _ratio(b, zm):
+        num = np.abs(np.exp(1j * b * m_arr) @ zm)
+        return float(num / (_norm_a(np.array([b]))[0] * norm_b))
+
+    beta_reach = _BETA_REACH + half_step if betas.size > 1 else 0.0
+    tc_reach = _TC_REACH + 0.5 / oversample
+
+    def _refine(beta_0, lag_0):
+        """The highest ratio near a grid point, with its beta and its lag."""
+        beta_grid = beta_0 + np.linspace(-beta_reach, beta_reach, 121)
+        ph_grid = np.exp(1j * np.outer(beta_grid, m_arr))
+        norm_grid = _norm_a(beta_grid) * norm_b
+
+        def _profile(lag):
+            """The best ratio over beta at this lag, and that beta."""
+            zm = _z_at(lag)
+            vals = np.abs(ph_grid @ zm) / norm_grid
+            k = int(np.argmax(vals))
+            lo, hi = beta_grid[max(k - 1, 0)], beta_grid[min(k + 1, len(vals) - 1)]
+            r = minimize_scalar(
+                lambda b: -_ratio(b, zm),
+                bounds=(lo, hi),
+                method="bounded",
+                options={"xatol": 1e-12},
+            )
+            return (
+                (-r.fun, float(r.x)) if -r.fun >= vals[k] else (vals[k], beta_grid[k])
+            )
+
+        r = minimize_scalar(
+            lambda d: -_profile(lag_0 + d)[0],
+            bounds=(-tc_reach, tc_reach),
+            method="bounded",
+            options={"xatol": 1e-8},
+        )
+        return (*_profile(lag_0 + r.x), lag_0 + float(r.x))
+
+    # Every grid point that could still lead to the highest peak is refined, not
+    # the best one alone.  With weak odd-m modes beta and beta + pi match almost
+    # equally well, and which is ahead on the grid depends on where each peak
+    # falls between two of its points.
+    match = 0.0
+    while grid.size:
+        value, beta_0, lag_0 = grid[:, np.argmax(grid[0])]
+        # The grid point stands unless refinement improves on it beyond rounding:
+        # at an exact optimum (a self-match) Brent stops ~1e-8 of a sample away.
+        found = _refine(beta_0, lag_0)
+        if found[0] <= value + 1e-14:
+            found = (value, beta_0, lag_0)
+        if found[0] > match:
+            match, beta_applied, lag = map(float, found)
+        apart = np.abs(grid[2] - lag_0)
+        apart = np.minimum(apart, n_fft - apart)  # t_c is periodic
+        turned = np.abs(np.angle(np.exp(1j * (grid[1] - beta_0))))
+        done = (apart <= _TC_REACH) & (turned <= _BETA_REACH)
+        grid = grid[:, ~done & (grid[0] >= match - loss)]
+    overlap = np.exp(1j * beta_applied * m_arr) @ _z_at(lag)
+    match = float(min(match, 1.0))
 
     # alpha is whatever makes the overlap real and positive at the optimum.
-    overlap = np.exp(1j * beta_applied * m_arr) @ z[:, col[0]]
     alpha_applied = float(-np.angle(overlap))
 
     # Report the *offset*, not the correction that removes it, so that
@@ -1284,10 +1401,12 @@ def compute_strain_match(
     beta = float(np.mod(-beta_applied, 2.0 * np.pi))
     alpha = float(np.angle(np.exp(-1j * alpha_applied)))
 
-    zero = _numerator(np.zeros(1), slice(None)) / (
-        _norm_a(np.zeros(1))[:, None] * norm_b
-    )
-    n_shift = int(col[0]) - (n_fft if col[0] > n_fft // 2 else 0)
+    # beta = 0: the frames as published.  The same exact time maximisation.
+    from nrcats.waveform.modes_worker import _interpolated_peak_abs
+
+    zero = n_fft * _interpolated_peak_abs(np.fft.ifft(spec.sum(axis=0)))
+    zero = zero / (_norm_a(np.zeros(1))[0] * norm_b)
+    n_shift = lag - (n_fft if lag > n_fft / 2 else 0)
 
     return StrainMatchResult(
         match=match,
@@ -1298,7 +1417,7 @@ def compute_strain_match(
             int(em): float(np.angle(np.exp(1j * (alpha + em * beta)))) for em in ms
         },
         time_shift=n_shift * delta_t,
-        match_at_zero_beta=float(min(zero.max(), 1.0)),
+        match_at_zero_beta=float(min(zero, 1.0)),
         inclination=float(inclination),
         azimuth=float(azimuth),
         f_lower_used=float(f_lower),
@@ -1341,8 +1460,7 @@ class PolarizationMatchResult:
         (catalog-comparison-paper findings 5aj).
     time_shift_plus, time_shift_cross : float
         Time offset of the fixed-phase match in seconds, relative to the
-        alignment of the merger peaks and to the nearest sample; the match
-        itself is the peak between samples.
+        alignment of the merger peaks.
     n_bins : int
         Frequency bins inside the band.
     failure : str or None
@@ -1473,7 +1591,11 @@ def compute_polarization_match(
     -------
     PolarizationMatchResult
     """
-    from nrcats.waveform.modes_worker import _interpolated_peak
+    from nrcats.waveform.modes_worker import (
+        _band_limited_peak,
+        _interpolated_peak_abs,
+        _interpolated_peak_real,
+    )
 
     common = set(modes_a) & set(modes_b)
     if not common:
@@ -1535,9 +1657,9 @@ def compute_polarization_match(
             continue
         z = pref * np.fft.fft(A * np.conj(B) * inv_psd * one_sided)
         denom = norm_a * norm_b
-        m_fixed = _interpolated_peak(z.real) / denom
-        m_quad = _interpolated_peak(np.abs(z)) / denom
-        lag = int(np.argmax(z.real))
+        peak, lag = _band_limited_peak(z, "real")
+        m_fixed = peak / denom
+        m_quad = _interpolated_peak_abs(z) / denom
         shift = (lag if lag <= n_fft // 2 else lag - n_fft) * delta_t
         out[name] = (float(m_fixed), float(m_quad), float(shift))
 
@@ -1560,7 +1682,7 @@ def compute_polarization_match(
             if not (na > 0 and nb > 0):
                 continue
             z = pref * np.fft.fft(A * np.conj(B) * inv_psd)
-            m = _interpolated_peak(z.real) / (na * nb)
+            m = _interpolated_peak_real(z) / (na * nb)
             if not np.isfinite(best_psi_match) or m > best_psi_match:
                 best_psi_match, best_psi = float(m), float(psi)
 

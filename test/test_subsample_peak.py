@@ -21,10 +21,9 @@ Factors of 2-3, and not even monotone -- 0180 reads *higher* at 8192 than at
 converged values are unchanged, which is the signature of a discretization fix
 rather than a change of answer.
 
-``pycbc.filter.match(subsample_interpolation=True)`` applies the same correction
-to the single-mode matches; ``_interpolated_peak_abs`` exists because the
-sphere-averaged and BMS-maximized matches do their own time maximization instead
-of calling pycbc, and the two have to agree for their results to be comparable.
+The single-mode match filters with pycbc and the sphere-averaged and
+BMS-maximized matches do their own correlation; all of them read the peak with
+``_interpolated_peak_abs``, so that their results are comparable.
 """
 
 import numpy as np
@@ -117,7 +116,7 @@ def test_recovers_a_known_sub_sample_shift():
         assert got == pytest.approx(truth, rel=2e-5)
 
 
-def test_pycbc_match_is_asked_to_interpolate():
+def test_mode_match_reads_the_peak_of_pycbcs_filter_exactly():
     """The single-mode path must carry the same correction as the sphere path.
 
     Checked by reading the source rather than by running a match, so that the
@@ -131,6 +130,12 @@ def test_pycbc_match_is_asked_to_interpolate():
 
     # compute_mode_match() is a thin wrapper; the filter call lives in the
     # _detailed variant, which is the one every caller ultimately reaches.
-    assert "subsample_interpolation=True" in inspect.getsource(
-        compute_mode_match_detailed
-    )
+    import ast
+    import textwrap
+
+    tree = ast.parse(textwrap.dedent(inspect.getsource(compute_mode_match_detailed)))
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
+    names = {getattr(c.func, "id", getattr(c.func, "attr", "")) for c in calls}
+    assert {"matched_filter_core", "_interpolated_peak_abs"} <= names
+    # neither match()'s parabola nor optimized_match's unconfined search
+    assert not {"match", "optimized_match"} & names

@@ -556,7 +556,9 @@ def test_bms_recovers_a_known_boost():
     level and a test at a physical velocity would be vacuous.  Apply v = 0.02 c
     along z (1 - M = 8e-4) and let the search (j_max=1, boost_max=0.05) find
     its inverse: measured, it returns v_z = -0.019 and takes the mismatch to
-    5.5e-5."""
+    5e-5.  No quasi-random starts, so that the evaluations go into the simplex:
+    three starts of 800 converge where six of 400 stopped so early that whether
+    they got below a quarter of the plain mismatch depended on the seed."""
     pytest.importorskip("scri")
     w = _chirp_wfm(n_times=1024, ell_max=3)
     v = 0.02
@@ -572,9 +574,8 @@ def test_bms_recovers_a_known_boost():
         j_max=1,
         boost_max=0.05,
         return_transformation=True,
-        n_coarse=48,
-        n_starts=3,
-        maxfev=400,
+        n_coarse=0,
+        maxfev=800,
         seed=0,
         **kw,
     )
@@ -583,7 +584,7 @@ def test_bms_recovers_a_known_boost():
     assert (1.0 - got) < 0.25 * (1.0 - plain)
     fitted = info["boost_velocity"]
     assert fitted.shape == (3,)
-    # the inverse of the applied boost, to the tolerance a 400-evaluation
+    # the inverse of the applied boost, to the tolerance an 800-evaluation
     # simplex in ten dimensions affords
     assert fitted[2] < -0.5 * v, fitted
     assert abs(fitted[0]) < 0.5 * v and abs(fitted[1]) < 0.5 * v, fitted
