@@ -4,7 +4,11 @@ import numpy as np
 import pytest
 from pycbc.types import TimeSeries
 
-from nrcats.waveform.matching import compute_mode_match
+from nrcats.waveform.matching import (
+    _get_merger_index,
+    _taper,
+    compute_mode_match,
+)
 
 DELTA_T = 1.0 / 4096
 
@@ -79,3 +83,51 @@ def test_single_sign_mode_agrees_with_the_real_part_filter():
         real_a, real_b, psd=psd, low_frequency_cutoff=20.0, subsample_interpolation=True
     )
     assert complex_match == pytest.approx(real_match, abs=2e-3)
+
+
+def _pycbc_match(mode_a, mode_b, f_lower):
+    """pycbc's match of the real parts over compute_mode_match's window."""
+    from pycbc.filter import matched_filter_core, sigma
+    from pycbc.psd import aLIGOZeroDetHighPower
+
+    from nrcats.waveform.modes_worker import _interpolated_peak_abs
+
+    peaks = [_get_merger_index(np.asarray(m)) for m in (mode_a, mode_b)]
+    before = min(peaks)
+    after = min(len(m) - p for m, p in zip((mode_a, mode_b), peaks))
+    n_fft = 2 ** int(np.ceil(np.log2(before + after)))
+    parts = []
+    for mode, peak in zip((mode_a, mode_b), peaks):
+        part = _taper(mode[peak - before : peak + after])
+        part = part.real() if part.kind == "complex" else part
+        part.resize(n_fft)
+        parts.append(part)
+    psd = aLIGOZeroDetHighPower(n_fft // 2 + 1, 1.0 / (n_fft * DELTA_T), f_lower)
+    snr, _, norm = matched_filter_core(*parts, psd, f_lower)
+    return (
+        _interpolated_peak_abs(np.asarray(snr)) * norm / sigma(parts[1], psd, f_lower)
+    )
+
+
+@pytest.mark.parametrize("phase", [0.0, 0.9, np.pi / 2, 2.0])
+@pytest.mark.parametrize("which", ["both", "first", "second"])
+def test_a_real_input_gives_pycbcs_match(which, phase):
+    """Two real parts, or one real part against a complex mode, are matched as
+    real series over a time shift and a quadrature phase.  The modulus of the
+    correlation over both signs of frequency would free no more than a sign of
+    two real parts, and normalise a real part against a complex mode wrongly."""
+    time = np.arange(0.0, 4.0, DELTA_T)
+    wobble = 1 + 0.05 * np.sin(2 * np.pi * 0.7 * time)
+    mode_a = _mode(4.0)
+    mode_b = TimeSeries(
+        np.asarray(_mode(4.0, seed_phase=1.1)) * wobble * np.exp(1j * phase),
+        delta_t=DELTA_T,
+    )
+    if which in ("both", "first"):
+        mode_a = mode_a.real()
+    if which in ("both", "second"):
+        mode_b = mode_b.real()
+
+    got = compute_mode_match(mode_a, mode_b, 20.0)
+    assert 0.9 < got < 1 - 1e-6
+    assert got == pytest.approx(_pycbc_match(mode_a, mode_b, 20.0), abs=1e-9)

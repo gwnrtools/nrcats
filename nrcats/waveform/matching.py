@@ -362,7 +362,13 @@ def compute_mode_match_detailed(
     Parameters
     ----------
     h_nr, h_sur : pycbc.types.TimeSeries
-        Complex NR and model mode time series, same ``delta_t``.
+        Complex NR and model mode time series, same ``delta_t`` and same
+        convention: a mode matches its complex conjugate, which rotates the
+        other way, close to zero.  If either is real, the real parts are
+        matched over a time shift and a quadrature phase, as
+        ``pycbc.filter.match`` does; that value depends on the phase of a mode
+        with content at both signs of frequency, so pass complex modes
+        wherever they are available.
     f_lower_mode : float
         Requested low-frequency cutoff in Hz, normally ``mode_f_lower(f, m)``.
     psd : pycbc.types.FrequencySeries or None, optional
@@ -380,7 +386,7 @@ def compute_mode_match_detailed(
     min_cycles : float, optional
         Cycles at the band edge the window must contain
         (default :data:`MIN_CYCLES_AT_BAND_EDGE`).  Pass ``0`` to disable the
-        raise and reproduce the historical behaviour exactly.
+        raise.
     alignment : str, optional
         Method to align waveforms before matching: 'peak' (default) finds
         the merger robustly from the end; 'crosscorr' uses a fast-FFT matched
@@ -521,9 +527,15 @@ def compute_mode_match_detailed(
     # sphere-averaged, strain and polarisation matches use the same peak search,
     # so the measures stay comparable.
     delta_t = float(h1.delta_t)
+    inverse_psd = _inverse_psd(psd, psd_name, None, f_lower_used, f_hi, delta_t, n_fft)
+    if not (h1.kind == h2.kind == "complex"):
+        # The correlation of two real series is real, so its modulus frees no
+        # more than a sign.  Positive frequencies alone give the maximum over a
+        # quadrature phase, as pycbc.filter.match does.
+        h1, h2 = (h.real() if h.kind == "complex" else h for h in (h1, h2))
+        inverse_psd[n_fft // 2 :] = 0.0
     spectrum_nr = np.fft.fft(np.asarray(h1, dtype=complex))
     spectrum_model = np.fft.fft(np.asarray(h2, dtype=complex))
-    inverse_psd = _inverse_psd(psd, psd_name, None, f_lower_used, f_hi, delta_t, n_fft)
     norm_nr = np.sqrt(np.sum(np.abs(spectrum_nr) ** 2 * inverse_psd))
     norm_model = np.sqrt(np.sum(np.abs(spectrum_model) ** 2 * inverse_psd))
     if not (norm_nr > 0 and norm_model > 0):
@@ -560,10 +572,11 @@ def compute_mode_match(
     signature and return type are unchanged from earlier versions.
 
     Both inputs should be the *complex* strain mode, sampled at the same
-    ``delta_t``.  The function pads to the next power-of-two and computes the
-    noise-weighted complex inner product over both signs of frequency,
-    maximised over time and phase (see the note in
-    :func:`compute_mode_match_detailed`).
+    ``delta_t`` and in the same convention; a real input is matched as
+    ``pycbc.filter.match`` would (see :func:`compute_mode_match_detailed`).
+    The function pads to the next power-of-two and computes the noise-weighted
+    complex inner product over both signs of frequency, maximised over time and
+    phase.
 
     Parameters
     ----------
@@ -584,7 +597,7 @@ def compute_mode_match(
     min_cycles : float, optional
         Cycles at the band edge the common window must contain before the
         cutoff is raised (default :data:`MIN_CYCLES_AT_BAND_EDGE`).  Pass ``0``
-        to reproduce the historical behaviour exactly.
+        to disable the raise.
     alignment : str, optional
         Method used to align waveforms before matching. 'peak' (default) finds
         the merger peak robustly from the end; 'crosscorr' uses a fast-FFT
@@ -890,11 +903,11 @@ def interpolate_in_amp_phase(obj, new_time, k=3, kind=None):
 # Frame-maximised strain match
 # ---------------------------------------------------------------------------
 #
-# Every match above is computed one mode at a time, and ``pycbc.filter.match``
-# maximises over a constant phase *independently for each mode*.  Six modes
-# therefore carry six free phases, and the relative phase between modes -- which
-# is physical -- is discarded before any number is produced.  Two mode sets can
-# agree perfectly mode by mode and still describe different waveforms.
+# Every match above is computed one mode at a time, and maximised over a
+# constant phase *independently for each mode*.  Six modes therefore carry six
+# free phases, and the relative phase between modes -- which is physical -- is
+# discarded before any number is produced.  Two mode sets can agree perfectly
+# mode by mode and still describe different waveforms.
 #
 # Measured: SXS:BBH:0201 has a (2,2) mismatch of 6.6e-5 per mode and 5.7e-2 on
 # the coherent strain, because the two mode sets differ by a frame offset
