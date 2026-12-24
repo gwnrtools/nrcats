@@ -297,8 +297,8 @@ def test_identity_wins_returns_the_identity_rotation(setup, monkeypatch):
 def two_maxima():
     """A pair whose rotation search can stop at a secondary maximum.
 
-    The mismatch is 6.6e-5 at the best rotation and 1.7e-2 at the other one,
-    where the search ends for seed 5 but not for seeds 0 to 4.
+    The mismatch is 6.6e-5 at the best rotation and 1.7e-2 at the other one.
+    Which seeds end at the other one depends on the platform.
     """
     other = _chirp_wfm(n_times=512, ell_max=2, seed=1).rotated(
         quaternionic.array.from_euler_angles(1.5, 2.0, 4.0)
@@ -320,11 +320,22 @@ def test_repeated_calls_return_the_same_value(two_maxima):
     assert np.array_equal(np.random.get_state()[1], state)
 
 
-def test_the_seed_reaches_the_search(two_maxima):
+def test_the_seed_reaches_the_search(two_maxima, monkeypatch):
     """And seed=k is np.random.seed(k), so results recorded that way still hold."""
-    assert _mismatch(two_maxima, seed=5) > 100 * _mismatch(two_maxima, seed=0)
+    import scipy.optimize
+
+    search = scipy.optimize.differential_evolution
+    seeds = []
+
+    def recorded(*args, **kwargs):
+        seeds.append(kwargs["seed"])
+        return search(*args, **kwargs)
+
+    monkeypatch.setattr(scipy.optimize, "differential_evolution", recorded)
     np.random.seed(5)
     assert _mismatch(two_maxima, seed=None) == _mismatch(two_maxima, seed=5)
+    _mismatch(two_maxima)
+    assert seeds == [None, 5, 0]
 
 
 def test_repeated_bms_calls_return_the_same_value(two_maxima):
