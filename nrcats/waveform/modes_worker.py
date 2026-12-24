@@ -615,6 +615,7 @@ def match_sphere_averaged(
     min_cycles=None,
     alignment="peak",
     taper_fraction=None,
+    seed=0,
 ):
     """Implementation of :meth:`WaveformModes.match_sphere_averaged`.
 
@@ -812,6 +813,7 @@ def match_sphere_averaged(
         mutation=(0.5, 1.0),
         recombination=0.7,
         polish=False,
+        seed=seed,
     )
     # differential_evolution's own polish, run on the exact peak instead.  An
     # optimiser steered by the parabola fits its error as well: the exact
@@ -899,7 +901,7 @@ def match_sphere_averaged_bms_maximized(
     n_coarse=128,
     n_starts=3,
     maxfev=800,
-    seed=None,
+    seed=0,
     return_transformation=False,
 ):
     """Implementation of :meth:`WaveformModes.match_sphere_averaged_bms_maximized`.
@@ -1167,6 +1169,7 @@ def match_sphere_averaged_bms_maximized(
                 min_cycles=min_cycles,
                 alignment=alignment,
                 taper_fraction=taper_fraction,
+                seed=seed,
             )
         except Exception:
             R0 = None

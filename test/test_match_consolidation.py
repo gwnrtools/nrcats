@@ -219,9 +219,8 @@ def test_missing_mode_still_raises(wfm, psd):
 def test_sphere_averaged_shared_window(wfm, psd, frac):
     """One window for every mode: truncating them all together costs nothing."""
     cut = {k: _truncate(v, frac) for k, v in _mode_dict(wfm).items()}
-    np.random.seed(7)
     got = wfm.match_sphere_averaged(
-        cut, psd, F_LOWER, delta_t=DT, total_mass=M_TOT, distance=1.0
+        cut, psd, F_LOWER, delta_t=DT, total_mass=M_TOT, distance=1.0, seed=7
     )
     assert got == pytest.approx(1.0, abs=1e-6)
 
@@ -231,12 +230,9 @@ def test_sphere_averaged_psd_independence(wfm, psd):
 
     odd = pycbc.psd.aLIGOZeroDetHighPower(8192, 0.25, F_LOWER)
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(3)
-    a = wfm.match_sphere_averaged(_mode_dict(wfm), psd, F_LOWER, **kw)
-    np.random.seed(3)
-    b = wfm.match_sphere_averaged(_mode_dict(wfm), odd, F_LOWER, **kw)
-    np.random.seed(3)
-    c = wfm.match_sphere_averaged(_mode_dict(wfm), None, F_LOWER, **kw)
+    a = wfm.match_sphere_averaged(_mode_dict(wfm), psd, F_LOWER, **kw, seed=3)
+    b = wfm.match_sphere_averaged(_mode_dict(wfm), odd, F_LOWER, **kw, seed=3)
+    c = wfm.match_sphere_averaged(_mode_dict(wfm), None, F_LOWER, **kw, seed=3)
     assert a == pytest.approx(1.0, abs=1e-6)
     assert b == pytest.approx(a, abs=1e-6)
     assert c == pytest.approx(a, abs=1e-6)
@@ -423,8 +419,7 @@ def test_bms_recovers_a_known_supertranslation():
     shifted = _supertranslate(_mode_dict(w), alpha)
 
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(5)
-    plain = w.match_sphere_averaged(shifted, None, F_LOWER, **kw)
+    plain = w.match_sphere_averaged(shifted, None, F_LOWER, **kw, seed=5)
     got, info = w.match_sphere_averaged_bms_maximized(
         shifted,
         None,
@@ -515,9 +510,8 @@ def test_sphere_averaged_undoes_a_large_rotation():
     for angles in ((0.0, 1.1, 0.0), (0.7, 1.1, 2.3), (1.5, 2.5, 4.0)):
         R = quaternionic.array.from_euler_angles(*angles)
         rotated = w.rotated(R)
-        np.random.seed(7)
         match, R_opt = w.match_sphere_averaged(
-            _mode_dict(rotated), None, F_LOWER, return_rotation=True, **kw
+            _mode_dict(rotated), None, F_LOWER, return_rotation=True, **kw, seed=7
         )
         assert match > 0.9999, (angles, match)
         undone = _mode_dict(rotated.rotated(R_opt))
@@ -532,7 +526,6 @@ def test_bms_boost_off_by_default_is_the_old_search():
     pytest.importorskip("scri")
     w = _chirp_wfm(n_times=512, ell_max=2)
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(1)
     got, info = w.match_sphere_averaged_bms_maximized(
         _mode_dict(w),
         None,
@@ -565,8 +558,7 @@ def test_bms_recovers_a_known_boost():
     boosted = _bms_transform(_mode_dict(w), boost_velocity=np.array([0.0, 0.0, v]))
 
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(7)
-    plain = w.match_sphere_averaged(boosted, None, F_LOWER, **kw)
+    plain = w.match_sphere_averaged(boosted, None, F_LOWER, **kw, seed=7)
     got, info = w.match_sphere_averaged_bms_maximized(
         boosted,
         None,
@@ -601,8 +593,7 @@ def test_bms_recovers_a_known_ell2_supertranslation():
     shifted = _bms_transform(_mode_dict(w), supertranslation_M=alpha_M)
 
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(11)
-    plain = w.match_sphere_averaged(shifted, None, F_LOWER, **kw)
+    plain = w.match_sphere_averaged(shifted, None, F_LOWER, **kw, seed=11)
     got, info = w.match_sphere_averaged_bms_maximized(
         shifted,
         None,
