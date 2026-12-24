@@ -77,9 +77,8 @@ dependencies:
                                #     'SEOBNRv4PHM') -> 52
   - ligo-common
   - pycbc
-  - pyseobnr                   # SEOBNRv5 family only; not needed for v4PHM,
-                               # but standard in IGWN and loaded anyway via
-                               # pycbc's waveform-plugin entry points
+  - pyseobnr                   # nrcats/lalsim_interface.py -- the SEOBNRv5
+                               # family only, not needed for v4PHM
 
   # ---- NR waveform / spherical-harmonic packages -------------------------
   - sxs                        # >=2025.0.0 required by nrcats
