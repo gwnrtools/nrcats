@@ -855,8 +855,9 @@ class WaveformModes(sxs_WaveformModes):
         Parameters
         ----------
         other : WaveformModes or dict
-            The second waveform.  A dict maps ``(ell, em)`` to a PyCBC
-            TimeSeries (or a tuple whose first element is one).
+            The second waveform.  A dict maps ``(ell, em)`` to the complex mode
+            as a PyCBC TimeSeries, or to the ``(Re h_lm, Im h_lm)`` pair that
+            ``pycbc.waveform.get_td_waveform_modes`` returns.
         ell, em : int
             Spherical harmonic indices.
         psd : pycbc.types.FrequencySeries or None
@@ -1030,7 +1031,7 @@ class WaveformModes(sxs_WaveformModes):
         ----------
         other : WaveformModes or dict
             The second waveform to compare against. Can be a `WaveformModes` object or a dict
-            of PyCBC TimeSeries modes.
+            of modes, as :meth:`match_single_mode` takes.
         psd : pycbc.types.FrequencySeries or None
             One-sided noise power spectral density (PSD).  Resampled onto the
             frequency grid actually integrated, so its ``delta_f`` need not

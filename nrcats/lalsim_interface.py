@@ -86,16 +86,18 @@ def generate_lalsim_modes(
             f"LAL approximant {approximant} did not return the dominant (2,2) mode."
         )
 
-    hp22, hc22 = modes[(2, 2)]
-    amp22 = np.sqrt(hp22.data**2 + hc22.data**2)
+    re22, im22 = modes[(2, 2)]
+    amp22 = np.sqrt(re22.data**2 + im22.data**2)
     peak_idx = int(np.argmax(amp22))
-    peak_time_phys = float(hp22.sample_times[peak_idx])
+    peak_time_phys = float(re22.sample_times[peak_idx])
 
-    # Shift all epochs so that the peak is at exactly 0.0 and combine into complex TimeSeries
+    # Shift all epochs so that the peak is at exactly 0.0 and combine into complex TimeSeries.
+    # PyCBC returns the real and imaginary parts of h_lm, with h_+ - i h_x = sum h_lm Y_lm,
+    # the convention of the catalogs and of generate_surrogate_modes.
     complex_modes = {}
-    for key, (hp, hc) in modes.items():
-        t_shifted = hp.start_time - peak_time_phys
-        h_complex = hp.data - 1j * hc.data
+    for key, (re, im) in modes.items():
+        t_shifted = re.start_time - peak_time_phys
+        h_complex = re.data + 1j * im.data
         complex_modes[key] = TimeSeries(
             h_complex, delta_t=delta_t_seconds, epoch=t_shifted
         )

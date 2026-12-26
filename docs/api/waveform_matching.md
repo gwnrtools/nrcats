@@ -185,9 +185,9 @@ what the common time window can resolve.
 > *lowers* the cutoff for ``m=1`` by a factor of two.  That mapping is
 > physically correct but presumes the waveform extends to the lower
 > frequency.  For a short waveform it does not: the integral then runs over a
-> band where one input has no support, the normalisation degenerates, and
-> ``pycbc.filter.match`` returns a bare NaN.  Measured, the transition sits at
-> ``overlap * f_lower ≈ 1`` cycle.
+> band where one input has no support, and in a real-series filter such as
+> ``pycbc.filter.match`` the normalisation degenerates and the result is a
+> bare NaN.  Measured, the transition sits at ``overlap * f_lower ≈ 1`` cycle.
 > 
 > Discarding the simulation is the wrong remedy, because the failure is
 > per-mode: at the duration where ``(2,1)`` fails, ``(2,2)``, ``(4,4)`` and
@@ -200,13 +200,13 @@ what the common time window can resolve.
 
 | Name | Type | Description |
 |---|---|---|
-| `h_nr` | `pycbc.types.TimeSeries` | Complex NR and model mode time series, same ``delta_t``. |
-| `h_sur` | `pycbc.types.TimeSeries` | Complex NR and model mode time series, same ``delta_t``. |
+| `h_nr` | `pycbc.types.TimeSeries` | Complex NR and model mode time series, same ``delta_t`` and same convention: a mode matches its complex conjugate, which rotates the other way, close to zero. If either is real, the real parts are matched over a time shift and a quadrature phase, as ``pycbc.filter.match`` does; that value depends on the phase of a mode with content at both signs of frequency, so pass complex modes wherever they are available. |
+| `h_sur` | `pycbc.types.TimeSeries` | Complex NR and model mode time series, same ``delta_t`` and same convention: a mode matches its complex conjugate, which rotates the other way, close to zero. If either is real, the real parts are matched over a time shift and a quadrature phase, as ``pycbc.filter.match`` does; that value depends on the phase of a mode with content at both signs of frequency, so pass complex modes wherever they are available. |
 | `f_lower_mode` | `float` | Requested low-frequency cutoff in Hz, normally ``mode_f_lower(f, m)``. |
 | `psd` | `pycbc.types.FrequencySeries or None` | A pre-built one-sided PSD. It is **resampled** onto the frequency grid this function actually integrates on, so its ``delta_f`` need not match the padded segment -- the caller cannot generally know that resolution in advance, since it depends on the common window found here. Outside the supplied range the PSD is taken as infinite, excluding those bins. When ``None`` (default) the PSD is built from ``psd_name``. |
 | `psd_name` | `str` | PyCBC analytic PSD name (default ``'aLIGOZeroDetHighPower'``). Ignored when ``psd`` is given. |
 | `f_upper` | `float or None` | Upper frequency cutoff in Hz (default: Nyquist). |
-| `min_cycles` | `float` | Cycles at the band edge the window must contain (default :data:`MIN_CYCLES_AT_BAND_EDGE`). Pass ``0`` to disable the raise and reproduce the historical behaviour exactly. |
+| `min_cycles` | `float` | Cycles at the band edge the window must contain (default :data:`MIN_CYCLES_AT_BAND_EDGE`). Pass ``0`` to disable the raise. |
 | `alignment` | `str` | Method to align waveforms before matching: 'peak' (default) finds the merger robustly from the end; 'crosscorr' uses a fast-FFT matched filter over the full envelope to find maximum phase coherence. |
 
 #### Returns
@@ -230,8 +230,11 @@ numeric match, for callers that do not need the failure reason.  The
 signature and return type are unchanged from earlier versions.
 
 Both inputs should be the *complex* strain mode, sampled at the same
-``delta_t``.  The function pads to the next power-of-two, builds a PSD at
-the matching frequency resolution, and filters with PyCBC.
+``delta_t`` and in the same convention; a real input is matched as
+``pycbc.filter.match`` would (see :func:`compute_mode_match_detailed`).
+The function pads to the next power-of-two and computes the noise-weighted
+complex inner product over both signs of frequency, maximised over time and
+phase.
 
 #### Parameters
 
@@ -243,7 +246,7 @@ the matching frequency resolution, and filters with PyCBC.
 | `psd` | `pycbc.types.FrequencySeries or None` | Pre-built one-sided PSD, resampled onto the grid actually integrated. When ``None`` (default) it is built from ``psd_name``. |
 | `psd_name` | `str` | PyCBC analytic PSD name (default ``'aLIGOZeroDetHighPower'``). |
 | `f_upper` | `float or None` | Upper frequency cutoff in Hz (default: Nyquist). |
-| `min_cycles` | `float` | Cycles at the band edge the common window must contain before the cutoff is raised (default :data:`MIN_CYCLES_AT_BAND_EDGE`). Pass ``0`` to reproduce the historical behaviour exactly. |
+| `min_cycles` | `float` | Cycles at the band edge the common window must contain before the cutoff is raised (default :data:`MIN_CYCLES_AT_BAND_EDGE`). Pass ``0`` to disable the raise. |
 | `alignment` | `str` | Method used to align waveforms before matching. 'peak' (default) finds the merger peak robustly from the end; 'crosscorr' uses a fast-FFT matched filter over the full envelope to find the maximum phase coherence. |
 
 #### Returns

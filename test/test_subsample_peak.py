@@ -21,9 +21,9 @@ Factors of 2-3, and not even monotone -- 0180 reads *higher* at 8192 than at
 converged values are unchanged, which is the signature of a discretization fix
 rather than a change of answer.
 
-The single-mode match filters with pycbc and the sphere-averaged and
-BMS-maximized matches do their own correlation; all of them read the peak with
-``_interpolated_peak_abs``, so that their results are comparable.
+The single-mode, sphere-averaged and BMS-maximized matches all read the peak of
+their correlation with ``_interpolated_peak_abs``, so that their results are
+comparable.
 """
 
 import numpy as np
@@ -116,7 +116,7 @@ def test_recovers_a_known_sub_sample_shift():
         assert got == pytest.approx(truth, rel=2e-5)
 
 
-def test_mode_match_reads_the_peak_of_pycbcs_filter_exactly():
+def test_mode_match_reads_the_peak_of_its_correlation_exactly():
     """The single-mode path must carry the same correction as the sphere path.
 
     Checked by reading the source rather than by running a match, so that the
@@ -136,6 +136,6 @@ def test_mode_match_reads_the_peak_of_pycbcs_filter_exactly():
     tree = ast.parse(textwrap.dedent(inspect.getsource(compute_mode_match_detailed)))
     calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
     names = {getattr(c.func, "id", getattr(c.func, "attr", "")) for c in calls}
-    assert {"matched_filter_core", "_interpolated_peak_abs"} <= names
+    assert "_interpolated_peak_abs" in names
     # neither match()'s parabola nor optimized_match's unconfined search
     assert not {"match", "optimized_match"} & names
