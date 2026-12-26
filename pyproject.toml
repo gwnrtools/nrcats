@@ -52,11 +52,14 @@ docs = [
     "griffe>=1.0",
 ]
 
-# The three extras below are imported lazily, inside the functions that need
+# The four extras below are imported lazily, inside the functions that need
 # them, so `import nrcats` works without them -- but the corresponding feature
 # raises ImportError at call time if they are absent.
 surrogate = [
     "gwsurrogate",          # surrogate.py:63 -- NRSur7dq4 generation
+]
+eob = [
+    "pyseobnr",             # lalsim_interface.py -- SEOBNRv5HM and SEOBNRv5PHM
 ]
 plots = [
     "matplotlib",           # comparisons.py:322
@@ -75,6 +78,7 @@ test = [
 all = [
     "gwsurrogate",
     "matplotlib",
+    "pyseobnr",
     "scri",
     "pytest",
     "coverage",
