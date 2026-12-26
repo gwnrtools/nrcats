@@ -1,0 +1,448 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <link rel="stylesheet" href="/nrcats/assets/css/just-the-docs-default.css">
+
+  <link rel="stylesheet" href="/nrcats/assets/css/just-the-docs-head-nav.css" id="jtd-head-nav-stylesheet">
+
+  <style id="jtd-nav-activation">
+  
+
+    
+    .site-nav > ul.nav-list:first-child > li:not(:nth-child(12)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(12) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(12) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(12) > ul.nav-list {
+      display: block;
+    }
+  </style>
+
+  
+
+  
+    <script src="/nrcats/assets/js/vendor/lunr.min.js"></script>
+  
+
+  <script src="/nrcats/assets/js/just-the-docs.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+
+
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Changelog | nrcats</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Changelog" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A stable, unified Python interface to NR binary black-hole waveform catalogs for LVK analyses, waveform modeling, and cross-catalog comparison." />
+<meta name="twitter:description" property="og:description" content="A stable, unified Python interface to NR binary black-hole waveform catalogs for LVK analyses, waveform modeling, and cross-catalog comparison." />
+<link rel="canonical" href="https://gwnrtools.github.io/nrcats/changelog.html" />
+<meta property="og:url" content="https://gwnrtools.github.io/nrcats/changelog.html" />
+<meta property="og:site_name" content="nrcats" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Changelog" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"A stable, unified Python interface to NR binary black-hole waveform catalogs for LVK analyses, waveform modeling, and cross-catalog comparison.","headline":"Changelog","url":"https://gwnrtools.github.io/nrcats/changelog.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  <!-- Emoji favicon (data URI) — no static asset needed. -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌀</text></svg>">
+
+<!-- MathJax v3: renders the \(...\) / \[...\] wrappers that kramdown's
+     math_engine: mathjax emits for $$...$$ spans and blocks. -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+
+</head>
+
+<body>
+  <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>Link</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>Menu</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>Expand</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">(external link)</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>Document</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>Search</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>Copy</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>Copied</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="/nrcats/" class="site-title lh-tight">
+  nrcats
+
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Main" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="/nrcats/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/nrcats/installation.html" class="nav-list-link">Installation</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="Tutorials submenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="/nrcats/tutorials/" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/nrcats/tutorials/load-waveform.html" class="nav-list-link">Loading a waveform</a></li><li class="nav-list-item"><a href="/nrcats/tutorials/cross-catalog.html" class="nav-list-link">Cross-catalog comparison</a></li><li class="nav-list-item"><a href="/nrcats/tutorials/surrogate-comparison.html" class="nav-list-link">NR vs surrogate comparison</a></li></ul></li><li class="nav-list-item"><a href="/nrcats/catalogs.html" class="nav-list-link">Catalog Reference</a></li><li class="nav-list-item"><a href="/nrcats/catalog_organization.html" class="nav-list-link">Catalog Organization</a></li><li class="nav-list-item"><a href="/nrcats/waveform.html" class="nav-list-link">WaveformModes Guide</a></li><li class="nav-list-item"><a href="/nrcats/architecture.html" class="nav-list-link">Architecture</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="API Reference submenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="/nrcats/api/" class="nav-list-link">API Reference</a><ul class="nav-list"><li class="nav-list-item"><a href="/nrcats/api/catalog.html" class="nav-list-link">nrcats.catalog</a></li><li class="nav-list-item"><a href="/nrcats/api/rit.html" class="nav-list-link">nrcats.rit</a></li><li class="nav-list-item"><a href="/nrcats/api/sxs.html" class="nav-list-link">nrcats.sxs</a></li><li class="nav-list-item"><a href="/nrcats/api/maya.html" class="nav-list-link">nrcats.maya</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_modes.html" class="nav-list-link">nrcats.waveform.modes</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_matching.html" class="nav-list-link">nrcats.waveform.matching</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_loaders.html" class="nav-list-link">nrcats.waveform.loaders</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_units.html" class="nav-list-link">nrcats.waveform.units</a></li><li class="nav-list-item"><a href="/nrcats/api/surrogate.html" class="nav-list-link">nrcats.surrogate</a></li><li class="nav-list-item"><a href="/nrcats/api/comparisons.html" class="nav-list-link">nrcats.comparisons</a></li><li class="nav-list-item"><a href="/nrcats/api/classification.html" class="nav-list-link">nrcats.classification</a></li><li class="nav-list-item"><a href="/nrcats/api/metadata.html" class="nav-list-link">nrcats.metadata</a></li><li class="nav-list-item"><a href="/nrcats/api/registry.html" class="nav-list-link">nrcats.registry</a></li><li class="nav-list-item"><a href="/nrcats/api/lvc.html" class="nav-list-link">nrcats.lvc</a></li><li class="nav-list-item"><a href="/nrcats/api/utils.html" class="nav-list-link">nrcats.utils</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_frame.html" class="nav-list-link">nrcats.waveform.frame</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_detectors.html" class="nav-list-link">nrcats.waveform.detectors</a></li></ul></li><li class="nav-list-item"><a href="/nrcats/package.html" class="nav-list-link">Package Internals</a></li><li class="nav-list-item"><a href="/nrcats/goal.html" class="nav-list-link">Scientific Goal</a></li><li class="nav-list-item"><a href="/nrcats/contributing.html" class="nav-list-link">Contributing</a></li><li class="nav-list-item"><a href="/nrcats/changelog.html" class="nav-list-link">Changelog</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    This site uses <a href="https://github.com/just-the-docs/just-the-docs">Just the Docs</a>, a documentation theme for Jekyll.
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="Search nrcats" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">Search nrcats</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+    <nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    
+      <li class="aux-nav-list-item">
+        <a href="https://github.com/gwnrtools/nrcats" class="site-button"
+          
+          target="_blank" rel="noopener noreferrer"
+          
+        >
+          nrcats on GitHub
+        </a>
+      </li>
+    
+  </ul>
+</nav>
+
+  
+</div>
+
+    <div class="main-content-wrap">
+      
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <!-- Content comes from the repository-root CHANGELOG.md via the symlink at
+     docs/_includes/CHANGELOG.md — edit that file, not this page. -->
+<h1 id="changelog">
+  
+  
+    <a href="#changelog" class="anchor-heading" aria-labelledby="changelog"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Changelog
+  
+  
+</h1>
+    
+
+<p>All notable changes to this project will be documented in this file.</p>
+
+<p>The format is based on <a href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a>,
+and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="unreleased">
+  
+  
+    <a href="#unreleased" class="anchor-heading" aria-labelledby="unreleased"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> [Unreleased]
+  
+  
+</h2>
+    
+<h3 id="added">
+  
+  
+    <a href="#added" class="anchor-heading" aria-labelledby="added"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Added
+  
+  
+</h3>
+    
+<ul>
+  <li><strong>NRHJSur3dq8</strong>: <code class="language-plaintext highlighter-rouge">nrcats.surrogate</code> can drive the aligned-spin NRHJSur3dq8 models of the <code class="language-plaintext highlighter-rouge">nrhjsurrogate</code> package (&gt;= 1.4; model files on Zenodo, doi:10.5281/zenodo.22262339) by the names <code class="language-plaintext highlighter-rouge">NRHJSur3dq8_AA_v3</code> and <code class="language-plaintext highlighter-rouge">NRHJSur3dq8_AdA_v3</code>, through the same <code class="language-plaintext highlighter-rouge">load_surrogate</code>, <code class="language-plaintext highlighter-rouge">generate_surrogate_modes(..., model=)</code>, <code class="language-plaintext highlighter-rouge">$NRCATS_SURROGATE</code> and <code class="language-plaintext highlighter-rouge">surrogate_info()</code>. The call takes the model’s full native span with no post-Newtonian extension, on the model’s own grid at the requested spacing, and builds the m &lt; 0 modes by reflection; a precessing binary (in-plane spin components at or above 1e-3, the model’s own training bound) or a point outside the model’s training box is refused rather than clamped. Every mode is multiplied by <code class="language-plaintext highlighter-rouge">NRHJ_MODE_SIGN = -1</code>: the model’s native modes are in the SXS catalog’s convention, an overall sign and a quarter-turn of azimuth away from the LAL convention that NRSur7dq4 (gwsurrogate), SEOBNRv4PHM and NRHybSur3dq8 (LALSimulation) share, measured 2026-10-15 in the inspiral through the relative phases of the modes. <code class="language-plaintext highlighter-rouge">surrogate_info()</code> records the package version and the SHA-256 of the inspiral file and of the merger-ringdown arm.</li>
+  <li><strong>NRSur7dq4v2</strong>: <code class="language-plaintext highlighter-rouge">nrcats.surrogate</code> can drive version 2 of the precessing surrogate (arXiv:2609.07873; gwsurrogate &gt;= 1.2.0, data on Zenodo, doi:10.5281/zenodo.22257361). <code class="language-plaintext highlighter-rouge">load_surrogate(name)</code> loads and caches any model in <code class="language-plaintext highlighter-rouge">SURROGATE_MODELS</code>; <code class="language-plaintext highlighter-rouge">load_nrsur7dq4()</code> returns the configured one, chosen by <code class="language-plaintext highlighter-rouge">$NRCATS_SURROGATE</code> and defaulting to version 1, so every caller that does not choose is unchanged; <code class="language-plaintext highlighter-rouge">generate_surrogate_modes(..., model=)</code> calls a named model; <code class="language-plaintext highlighter-rouge">surrogate_info()</code> returns the model name, gwsurrogate version and the data file with its MD5 for manifests. An unknown name fails and says whether it came from the argument or the environment. Every call keeps <code class="language-plaintext highlighter-rouge">ellMax=4</code>, so version 2’s added ell = 5 modes are not returned.</li>
+  <li><strong>SXS resolution levels</strong>: <code class="language-plaintext highlighter-rouge">SXSCatalog.get(..., lev=k)</code> loads resolution level <code class="language-plaintext highlighter-rouge">Levk</code> (default: the highest published, as before), fails loudly if another level is obtained, and records <code class="language-plaintext highlighter-rouge">lev_number</code> on the returned waveform; <code class="language-plaintext highlighter-rouge">SXSCatalog.available_levs()</code> lists the levels <code class="language-plaintext highlighter-rouge">get()</code> can load, a deprecated ID’s being its successor’s, without a download. The mismatch between the two highest levels at one extrapolation order is the finite-resolution truncation estimate the extrapolation-order comparison does not see. Docstrings that said the v3 catalog publishes one level per simulation were wrong (3,964 of 4,150 BBH simulations publish two or more) and are corrected.</li>
+  <li><strong>Current Cosmic Explorer curves</strong>: <code class="language-plaintext highlighter-rouge">CE40</code> and <code class="language-plaintext highlighter-rouge">CE20</code> (CE-T2000017 v009, the baseline 40 km and 20 km detectors) join the observatory registry as data files under <code class="language-plaintext highlighter-rouge">nrcats/waveform/data/</code>; <code class="language-plaintext highlighter-rouge">detectors.psd_from_name</code> resolves a registry label to its file and falls back to LALSimulation, and every PSD in <code class="language-plaintext highlighter-rouge">matching.py</code> is built through it. <code class="language-plaintext highlighter-rouge">CE</code> (P1600143, 2016) is kept for published results and documented as superseded; <code class="language-plaintext highlighter-rouge">ET</code> is noted equal to the official ET-D curve.</li>
+  <li><strong>Observatory registry</strong>: <code class="language-plaintext highlighter-rouge">nrcats.waveform.detectors</code> maps an observatory name (<code class="language-plaintext highlighter-rouge">aLIGO</code>, <code class="language-plaintext highlighter-rouge">CE</code>, <code class="language-plaintext highlighter-rouge">ET</code>, <code class="language-plaintext highlighter-rouge">CE-pessimistic</code>, <code class="language-plaintext highlighter-rouge">CE-wideband</code>, and the <code class="language-plaintext highlighter-rouge">CE40</code>/<code class="language-plaintext highlighter-rouge">CE20</code> above) to a noise curve, a band and a citation, in one place. <code class="language-plaintext highlighter-rouge">detector(name)</code> resolves a name case-insensitively, <code class="language-plaintext highlighter-rouge">psd_for(name, length, delta_f)</code> builds its PSD on a given grid, and <code class="language-plaintext highlighter-rouge">band(name, f_waveform)</code> returns <code class="language-plaintext highlighter-rouge">(f_lower, f_upper, bound_by)</code>, where <code class="language-plaintext highlighter-rouge">bound_by</code> says whether the instrument or the length of the waveform set the low cutoff.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">nrcats.waveform.frame</code></strong>: puts a waveform into a stated BMS frame with no free parameters, using the operations a catalog records. <code class="language-plaintext highlighter-rouge">undo_com_correction()</code> applies <code class="language-plaintext highlighter-rouge">scri</code>’s inverse of the centre-of-mass translation and boost that SXS v3 records, <code class="language-plaintext highlighter-rouge">strip_memory()</code> removes the memory SXS adds, and <code class="language-plaintext highlighter-rouge">harmonize()</code> undoes whatever the sidecar of the loaded file records and returns the waveform with a <code class="language-plaintext highlighter-rouge">FrameRecord</code> saying what was done (a requested treatment that cannot be applied is reported, not skipped). <code class="language-plaintext highlighter-rouge">SXSCatalog.get()</code> keeps that sidecar’s record on the waveform, under <code class="language-plaintext highlighter-rouge">sxs</code>’s own key <code class="language-plaintext highlighter-rouge">_metadata["modifications"]</code>: a second lookup by simulation ID describes another file when the ID is deprecated or a lower level or another extrapolation order was loaded. <code class="language-plaintext highlighter-rouge">apply_bms_to_mode_dict()</code> applies a given BMS element in geometric units, and <code class="language-plaintext highlighter-rouge">to_coprecessing()</code> rotates a waveform or mode dict into its own time-dependent coprecessing frame, refusing an incomplete ell block rather than zero-filling it. <code class="language-plaintext highlighter-rouge">undo_com_correction()</code>, <code class="language-plaintext highlighter-rouge">harmonize()</code> and <code class="language-plaintext highlighter-rouge">apply_bms_to_mode_dict()</code> need <code class="language-plaintext highlighter-rouge">scri</code> (the <code class="language-plaintext highlighter-rouge">bms</code> extra), imported lazily; <code class="language-plaintext highlighter-rouge">to_coprecessing()</code> does not.</li>
+  <li><strong>Polarisation match at a fixed orientation</strong>: <code class="language-plaintext highlighter-rouge">compute_polarization_match()</code> projects two mode sets at one inclination and coalescence phase and matches h_+ and h_x separately on the span both waveforms cover, over a time shift alone and over a time shift and a quadrature phase as <code class="language-plaintext highlighter-rouge">pycbc.filter.match</code> does, returning a <code class="language-plaintext highlighter-rouge">PolarizationMatchResult</code>. <code class="language-plaintext highlighter-rouge">compute_strain_match</code> maximises over a rotation of the polarisation basis and so cannot see the relative phase of h_+ and h_x; this function can. <code class="language-plaintext highlighter-rouge">n_psi &gt; 0</code> scans basis rotations of <code class="language-plaintext highlighter-rouge">modes_b</code> only and reports the best angle and its h_+ match.</li>
+  <li><strong>Per-catalog eccentricity threshold</strong>: <code class="language-plaintext highlighter-rouge">NRCatalogClassifier(ecc_threshold=...)</code> accepts <code class="language-plaintext highlighter-rouge">{catalog: threshold}</code> as well as a float, since SXS, RIT and MAYA measure eccentricity by different procedures at different epochs; <code class="language-plaintext highlighter-rouge">ecc_threshold_for(catalog)</code> returns the one that applies. A catalog missing from the mapping raises <code class="language-plaintext highlighter-rouge">ValueError</code> instead of borrowing another catalog’s threshold. The scalar form and its default are unchanged.</li>
+  <li><strong>Lorentz boost in the BMS search</strong>: <code class="language-plaintext highlighter-rouge">match_sphere_averaged_bms_maximized(..., boost_max=)</code> adds a boost (units of c) to the search, reported as <code class="language-plaintext highlighter-rouge">info["boost_velocity"]</code>. The default of 0 searches no boost and leaves the search unchanged.</li>
+  <li><strong>Catalog Plugin Registry</strong>: Introduced a dynamic <code class="language-plaintext highlighter-rouge">@register_catalog</code> decorator and catalog registry framework under <code class="language-plaintext highlighter-rouge">nrcats/registry.py</code> to allow runtime extensions and registration of custom catalog backends.</li>
+  <li><strong>Waveform Sub-package Refactoring</strong>: Fully split the massive 60 KB monolithic <code class="language-plaintext highlighter-rouge">waveform.py</code> into a highly maintainable <code class="language-plaintext highlighter-rouge">nrcats/waveform/</code> sub-package containing modular components:
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">modes.py</code>: Defines the <code class="language-plaintext highlighter-rouge">WaveformModes</code> core interface.</li>
+      <li><code class="language-plaintext highlighter-rouge">loaders.py</code>: Dedicated HDF5 and tarball loaders.</li>
+      <li><code class="language-plaintext highlighter-rouge">units.py</code>: Waveform interpolation, physical unit scaling, and extraction tools.</li>
+      <li><code class="language-plaintext highlighter-rouge">matching.py</code>: Sphere-averaged mismatch computation and Wigner rotation utilities.</li>
+      <li>Fully backward-compatible top-level <code class="language-plaintext highlighter-rouge">waveform.py</code> shim re-exports all members.</li>
+    </ul>
+  </li>
+  <li><strong>YAML Schema Mapping</strong>: Extracted key mapping tables from <code class="language-plaintext highlighter-rouge">metadata.py</code> into separate catalog schemas (<code class="language-plaintext highlighter-rouge">rit_keys.yaml</code>, <code class="language-plaintext highlighter-rouge">sxs_keys.yaml</code>, <code class="language-plaintext highlighter-rouge">maya_keys.yaml</code>) located in <code class="language-plaintext highlighter-rouge">nrcats/schemas/</code> to ease catalog extension without touching core code.</li>
+  <li><strong>Conda &amp; PyProject Build Infrastructure</strong>: Modernized package building using <code class="language-plaintext highlighter-rouge">pyproject.toml</code> with <code class="language-plaintext highlighter-rouge">setuptools &gt;= 64</code> and <code class="language-plaintext highlighter-rouge">setuptools_scm</code> for automatic git-tag-based versioning.</li>
+  <li><strong>Interactive Documentation</strong>: Replaced tutorial stubs with two rich, executable step-by-step notebooks/tutorials covering waveform loading, mode visualization, and cross-catalog mismatch validation. Added plain-text HTML fallbacks for LaTeX math rendering and a “Building the docs locally” section in the README.</li>
+</ul>
+<h3 id="changed">
+  
+  
+    <a href="#changed" class="anchor-heading" aria-labelledby="changed"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Changed
+  
+  
+</h3>
+    
+<ul>
+  <li><strong>Phase drift per cycle</strong>: <code class="language-plaintext highlighter-rouge">compute_phase_diff_per_cycle</code> now defaults to <code class="language-plaintext highlighter-rouge">alignment="epoch"</code> (previously <code class="language-plaintext highlighter-rouge">"peak"</code>) and ends its window at <code class="language-plaintext highlighter-rouge">t_stop=0.0</code>, the (2,2) peak, so it measures the inspiral drift it is described as measuring. Run to the end of the common span, the numerator had been mostly post-merger (69-98% on the four simulations measured), while almost all the cycles in the denominator are inspiral. <code class="language-plaintext highlighter-rouge">t_stop=None</code> keeps the whole span. Values returned for the same inputs change; see also the fix below.</li>
+  <li>
+    <div class="table-wrapper"><table>
+      <tbody>
+        <tr>
+          <td><strong>Sphere-averaged window</strong>: <code class="language-plaintext highlighter-rouge">match_sphere_averaged</code> and <code class="language-plaintext highlighter-rouge">match_sphere_averaged_bms_maximized</code> locate the common window on the peak of the rotation-invariant amplitude sqrt(sum</td>
+          <td>h_lm</td>
+          <td>^2) instead of the last prominent peak of</td>
+          <td>h_22</td>
+          <td>. In a frame rotated by a large angle the (2,2) mode beats and its peak lands on a beat: a chirp rotated by Euler angles (0.7, 1.1, 2.3) matched itself at 0.4926 before this change and at 1.00000 after. The two peaks are close but not identical for an unrotated waveform, so its values can change slightly too.</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </li>
+  <li><strong>Per-mode match of the complex mode</strong>: <code class="language-plaintext highlighter-rouge">compute_mode_match</code> and <code class="language-plaintext highlighter-rouge">compute_mode_match_detailed</code> maximise the modulus of the complex inner product over both signs of frequency, instead of filtering the real part of each mode. The match no longer depends on a constant phase of either mode; with the real part it did wherever a mode has content at both signs of frequency (merger and ringdown, weak modes, precession). Values change: over the study’s SXS simulations against NRHJSur3dq8, the median (2,2) mismatch goes from 1.87e-6 to 1.67e-6 and the (2,1) from 1.06e-4 to 2.72e-5. The two modes must be in the same convention, since a mode and its complex conjugate, which the real part cannot tell apart, now match close to zero. A mode that is real up to a constant phase, such as (2,0) without precession, has only that phase maximised over and no longer a quadrature phase as well. If either input is real, the real parts are matched as <code class="language-plaintext highlighter-rouge">pycbc.filter.match</code> does.</li>
+  <li><strong>Exact time maximisation</strong>: every match maximises over a continuous time shift instead of reading the correlation at whole samples (<code class="language-plaintext highlighter-rouge">compute_strain_match</code>) or from a parabola through three of them (the rest). The per-mode, sphere-averaged, BMS and polarisation matches evaluate the band-limited correlation at its true peak. <code class="language-plaintext highlighter-rouge">compute_strain_match</code> refines the time shift with the azimuthal angle re-optimised at each lag, from every point of its grid that could lead to the highest peak and not from the best one alone: with weak odd-m modes, angles half a turn apart match almost equally well. Its <code class="language-plaintext highlighter-rouge">time_shift</code>, and those of <code class="language-plaintext highlighter-rouge">compute_polarization_match</code>, can now be a fraction of a sample. Values returned for the same inputs change: SXS:BBH:1155’s (2,2) mismatch against NRSur7dq4 at 40 Msun was 2.4% too high at 16384 Hz and now agrees with 32768 Hz to 2e-6, and over the paper’s quasi-circular SXS simulations the median face-on strain mismatch falls from 1.05e-4 to 3.9e-5.</li>
+  <li><strong>Breaking Change</strong>: <code class="language-plaintext highlighter-rouge">CatalogBase</code> decoupled from third-party package <code class="language-plaintext highlighter-rouge">sxs</code>. It no longer inherits from the deprecated <code class="language-plaintext highlighter-rouge">sxs.Catalog</code> object, removing unused SXS-specific internal metadata records (e.g. <code class="language-plaintext highlighter-rouge">_dict["records"]</code>, <code class="language-plaintext highlighter-rouge">_dict["modified"]</code>) from RIT and MAYA catalogs.</li>
+  <li><strong>Breaking Change</strong>: <code class="language-plaintext highlighter-rouge">SXSCatalog</code> backend migrated to use the new <code class="language-plaintext highlighter-rouge">sxs.Simulations</code> infrastructure natively (<code class="language-plaintext highlighter-rouge">sxs &gt;= 2024.0.0</code> required).</li>
+  <li><strong>Breaking Change</strong>: <code class="language-plaintext highlighter-rouge">catalog.simulations_dataframe</code> for <code class="language-plaintext highlighter-rouge">SXSCatalog</code> now returns a rich <code class="language-plaintext highlighter-rouge">sxs.SimulationsDataFrame</code> supporting advanced filtering and properties (e.g. <code class="language-plaintext highlighter-rouge">.BBH</code>, <code class="language-plaintext highlighter-rouge">.noneccentric</code>).</li>
+  <li><strong>Breaking Change</strong>: Removed legacy flat metadata fields <code class="language-plaintext highlighter-rouge">catalog.files</code>, <code class="language-plaintext highlighter-rouge">catalog.select()</code>, and <code class="language-plaintext highlighter-rouge">catalog.select_files()</code>. Downstream users can load per-simulation file catalogs dynamically via <code class="language-plaintext highlighter-rouge">sxs.load(sim_id).files</code>.</li>
+  <li><strong>Waveform Mode Access</strong>: Accessing missing modes when loading a tarball (<code class="language-plaintext highlighter-rouge">load_from_targz</code>) now emits a descriptive <code class="language-plaintext highlighter-rouge">UserWarning</code> and keeps track of truly present modes in the <code class="language-plaintext highlighter-rouge">_present_modes</code> set, avoiding silent zero-padding errors.</li>
+</ul>
+<h3 id="deprecated">
+  
+  
+    <a href="#deprecated" class="anchor-heading" aria-labelledby="deprecated"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Deprecated
+  
+  
+</h3>
+    
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">delta_t</code> Magic Convention</strong>: Deprecated the positional <code class="language-plaintext highlighter-rouge">delta_t</code> parameter with implicit physical-vs-dimensionless thresholding. Downstream callers are prompted via a <code class="language-plaintext highlighter-rouge">DeprecationWarning</code> to transition to the explicit parameters <code class="language-plaintext highlighter-rouge">delta_t_seconds</code> and <code class="language-plaintext highlighter-rouge">delta_t_Msun</code>.</li>
+</ul>
+<h3 id="fixed">
+  
+  
+    <a href="#fixed" class="anchor-heading" aria-labelledby="fixed"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Fixed
+  
+  
+</h3>
+    
+<ul>
+  <li><strong>LALSimulation modes were conjugated</strong>: <code class="language-plaintext highlighter-rouge">lalsim_interface.generate_lalsim_modes</code> joined PyCBC’s <code class="language-plaintext highlighter-rouge">(Re h_lm, Im h_lm)</code> pairs as Re - i Im, so its modes rotated opposite to those of the catalogs and of <code class="language-plaintext highlighter-rouge">generate_surrogate_modes</code>. A strain match against either was close to zero (a median mismatch of 0.9996 face-on over 1,310 aligned-spin simulations against SEOBNRv4PHM); a match of real parts could not see it. The modes are now h_lm, with h_+ - i h_x = sum h_lm Y_lm.</li>
+  <li><strong>PyCBC’s mode pairs</strong>: <code class="language-plaintext highlighter-rouge">match_single_mode</code> accepted a dict of the <code class="language-plaintext highlighter-rouge">(Re h_lm, Im h_lm)</code> pairs that <code class="language-plaintext highlighter-rouge">pycbc.waveform.get_td_waveform_modes</code> returns but used only the first element, and the sphere-averaged and BMS matches could not read a pair. All three now join it into the complex mode.</li>
+  <li><strong>RIT comparison script</strong>: <code class="language-plaintext highlighter-rouge">bin/compute_matches_alignedspin_rit.py</code> matches the complex modes with <code class="language-plaintext highlighter-rouge">compute_mode_match</code> instead of <code class="language-plaintext highlighter-rouge">pycbc.filter.match</code> on zero-padded real parts, on the span both waveforms cover: RIT:BBH:0001-n100-id3’s (2,2) mismatch against NRSur7dq4 at 60 Msun goes from 1.7e-3 to 5e-5, and m = 0 modes give a number instead of NaN.</li>
+  <li><strong>Phase-per-cycle cycle count</strong>: <code class="language-plaintext highlighter-rouge">compute_phase_diff_per_cycle</code> divided by the <em>net</em> phase advance, which counts cycles only while the phase is monotone (one eccentric RIT run read 288 rad/cycle from a count of 0.50 cycles), and cut each mode’s window at its own last prominent amplitude peak. The count now comes from the total variation of the phase on the common time window, read only where both series exceed <code class="language-plaintext highlighter-rouge">PHASE_AMP_FLOOR = 1e-3</code> of their peak. A window with fewer than <code class="language-plaintext highlighter-rouge">MIN_CYCLES_FOR_PHASE = 3</code> cycles, or whose net advance is below <code class="language-plaintext highlighter-rouge">MIN_PHASE_MONOTONICITY = 0.9</code> of the total variation, returns NaN with the cycle count instead of a number. The returned tuple keeps its shape.</li>
+  <li><strong>BMS search units</strong>: <code class="language-plaintext highlighter-rouge">match_sphere_averaged_bms_maximized</code> gave scri physical strain (~1e-18) and a supertranslation in seconds while declaring them dimensionless, so the inhomogeneous term of any ell &gt;= 2 supertranslation was ~1e14 too large; translations (ell = 1), the only case tested, were unaffected. The search now runs in geometric units, and <code class="language-plaintext highlighter-rouge">info["supertranslation"]</code> is in units of M, as <code class="language-plaintext highlighter-rouge">info["supertranslation_M"]</code> already was (it was in seconds).</li>
+  <li><strong>Scripts’ paths</strong>: <code class="language-plaintext highlighter-rouge">bin/compare_catalogs_q1_nospin.py</code> no longer inserts one machine’s checkout onto <code class="language-plaintext highlighter-rouge">sys.path</code>, and <code class="language-plaintext highlighter-rouge">bin/compute_matches_alignedspin_rit.py</code> keeps an existing <code class="language-plaintext highlighter-rouge">LAL_DATA_PATH</code> instead of overwriting it.</li>
+  <li><strong>Scipy Compatibility</strong>: Fixed compatibility failures with Scipy 1.11+ by replacing the deprecated <code class="language-plaintext highlighter-rouge">scipy.stats.mode</code> signature with a robust numpy-based unique count fallback during grid generation.</li>
+  <li><strong>Stale LRU Cache</strong>: Fixed a silent bug in <code class="language-plaintext highlighter-rouge">RITCatalog.load()</code> where <code class="language-plaintext highlighter-rouge">@lru_cache</code> returned stale cached results when toggling <code class="language-plaintext highlighter-rouge">download=True</code>. Replaced with a stateful <code class="language-plaintext highlighter-rouge">_rit_catalog_singleton</code> and a dedicated <code class="language-plaintext highlighter-rouge">reload()</code> method.</li>
+  <li><strong>Sentinel-Key Heuristic</strong>: Eliminated fragile sentinel key checks (<code class="language-plaintext highlighter-rouge">"relaxed_mass1"</code>, <code class="language-plaintext highlighter-rouge">"GTID"</code>) in metadata parsing by introducing an explicit <code class="language-plaintext highlighter-rouge">catalog_type</code> metadata injection.</li>
+  <li><strong>Network Resilience</strong>: Capped download retry counts to <code class="language-plaintext highlighter-rouge">5</code> (down from <code class="language-plaintext highlighter-rouge">100</code> hangs) and implemented an exponential backoff retry strategy with proper <code class="language-plaintext highlighter-rouge">ConnectionError</code> reporting.</li>
+  <li><strong>RIT Catalog Metadata Keys</strong>: Corrected RIT catalog parsing to match dash-based metadata keys (e.g. <code class="language-plaintext highlighter-rouge">relaxed-mass-ratio-1-over-2</code>, <code class="language-plaintext highlighter-rouge">relaxed-chi1x</code>, <code class="language-plaintext highlighter-rouge">freq-start-22</code>) in modern RIT catalog schema.</li>
+</ul>
+<h3 id="migration-guide-for-downstream-users">
+  
+  
+    <a href="#migration-guide-for-downstream-users" class="anchor-heading" aria-labelledby="migration-guide-for-downstream-users"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Migration Guide for Downstream Users
+  
+  
+</h3>
+    
+<h4 id="type-assertions">
+  
+  
+    <a href="#type-assertions" class="anchor-heading" aria-labelledby="type-assertions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Type Assertions
+  
+  
+</h4>
+    
+<p>Downstream code checking <code class="language-plaintext highlighter-rouge">isinstance(catalog, sxs.Catalog)</code> will now evaluate to <code class="language-plaintext highlighter-rouge">False</code> for all catalog objects. Use <code class="language-plaintext highlighter-rouge">isinstance(catalog, nrcats.CatalogBase)</code> instead.</p>
+<h4 id="sxs-tooling-interoperability">
+  
+  
+    <a href="#sxs-tooling-interoperability" class="anchor-heading" aria-labelledby="sxs-tooling-interoperability"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> SXS Tooling Interoperability
+  
+  
+</h4>
+    
+<p>If you need to pass a catalog directly to downstream <code class="language-plaintext highlighter-rouge">sxs</code> APIs (e.g. <code class="language-plaintext highlighter-rouge">closest_simulation</code>), call <code class="language-plaintext highlighter-rouge">.to_sxs()</code> on any <code class="language-plaintext highlighter-rouge">nrcats</code> catalog object to obtain a valid <code class="language-plaintext highlighter-rouge">sxs.Simulations</code> native instance:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Returns an sxs.Simulations object
+</span><span class="n">sxs_native</span> <span class="o">=</span> <span class="n">catalog</span><span class="p">.</span><span class="nf">to_sxs</span><span class="p">()</span>
+</code></pre></div></div>
+<h4 id="per-simulation-file-resolution">
+  
+  
+    <a href="#per-simulation-file-resolution" class="anchor-heading" aria-labelledby="per-simulation-file-resolution"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Per-Simulation File Resolution
+  
+  
+</h4>
+    
+<p>Instead of checking the global flat map <code class="language-plaintext highlighter-rouge">catalog.files</code>, load files on-demand for a given simulation ID:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Modern way to resolve files:
+</span><span class="n">sim_files</span> <span class="o">=</span> <span class="n">sxs</span><span class="p">.</span><span class="nf">load</span><span class="p">(</span><span class="n">sim_id</span><span class="p">).</span><span class="n">files</span>
+</code></pre></div></div>
+<h4 id="sampling-time-steps">
+  
+  
+    <a href="#sampling-time-steps" class="anchor-heading" aria-labelledby="sampling-time-steps"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Sampling Time Steps
+  
+  
+</h4>
+    
+<p>Replace ambiguous <code class="language-plaintext highlighter-rouge">delta_t</code> parameters with explicit time steps:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Old (Deprecated)
+</span><span class="n">modes</span> <span class="o">=</span> <span class="n">wfm</span><span class="p">.</span><span class="nf">get_mode</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">delta_t</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">4096</span><span class="p">)</span>
+
+<span class="c1"># New (Explicit Seconds)
+</span><span class="n">modes</span> <span class="o">=</span> <span class="n">wfm</span><span class="p">.</span><span class="nf">get_mode</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">delta_t_seconds</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">4096</span><span class="p">)</span>
+
+<span class="c1"># New (Explicit Dimensionless M)
+</span><span class="n">modes</span> <span class="o">=</span> <span class="n">wfm</span><span class="p">.</span><span class="nf">get_mode</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">delta_t_Msun</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</code></pre></div></div>
+
+          
+
+          
+            
+          
+        </main>
+        
+<hr>
+<footer>
+  
+    <p><a href="#top" id="back-to-top">Back to top</a></p>
+  
+
+  <p class="text-small mb-0">Copyright &copy; the nrcats developers. Distributed under the <a href="https://github.com/gwnrtools/nrcats/blob/master/LICENSE">GPL license</a>.</p>
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      This site uses <a href="https://github.com/just-the-docs/just-the-docs">Just the Docs</a>, a documentation theme for Jekyll.
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+</body>
+</html>
+

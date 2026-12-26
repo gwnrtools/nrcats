@@ -1,0 +1,476 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <link rel="stylesheet" href="/nrcats/assets/css/just-the-docs-default.css">
+
+  <link rel="stylesheet" href="/nrcats/assets/css/just-the-docs-head-nav.css" id="jtd-head-nav-stylesheet">
+
+  <style id="jtd-nav-activation">
+  
+
+    .site-nav > ul.nav-list:first-child > li > a,
+    
+    .site-nav > ul.nav-list:first-child > li > ul > li:not(:nth-child(17)) > a,
+    .site-nav > ul.nav-list:first-child > li > ul > li > ul > li a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:not(:first-child) a,
+    .site-nav li.external a {
+      background-image: none;
+    }
+
+    .site-nav > ul.nav-list:first-child > li:nth-child(8) > ul > li:nth-child(17) > a {
+      font-weight: 600;
+      text-decoration: none;
+    }.site-nav > ul.nav-list:first-child > li:nth-child(8) > button svg,
+    .site-nav > ul.nav-list:first-child > li:nth-child(8) > ul > li:nth-child(17) > button svg {
+      transform: rotate(-90deg);
+    }.site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(8) > ul.nav-list,
+    .site-nav > ul.nav-list:first-child > li.nav-list-item:nth-child(8) > ul.nav-list > li.nav-list-item:nth-child(17) > ul.nav-list {
+      display: block;
+    }
+  </style>
+
+  
+
+  
+    <script src="/nrcats/assets/js/vendor/lunr.min.js"></script>
+  
+
+  <script src="/nrcats/assets/js/just-the-docs.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  
+
+
+
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>nrcats.waveform.detectors | nrcats</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="nrcats.waveform.detectors" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A stable, unified Python interface to NR binary black-hole waveform catalogs for LVK analyses, waveform modeling, and cross-catalog comparison." />
+<meta name="twitter:description" property="og:description" content="A stable, unified Python interface to NR binary black-hole waveform catalogs for LVK analyses, waveform modeling, and cross-catalog comparison." />
+<link rel="canonical" href="https://gwnrtools.github.io/nrcats/api/waveform_detectors.html" />
+<meta property="og:url" content="https://gwnrtools.github.io/nrcats/api/waveform_detectors.html" />
+<meta property="og:site_name" content="nrcats" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="nrcats.waveform.detectors" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"A stable, unified Python interface to NR binary black-hole waveform catalogs for LVK analyses, waveform modeling, and cross-catalog comparison.","headline":"nrcats.waveform.detectors","url":"https://gwnrtools.github.io/nrcats/api/waveform_detectors.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+  <!-- Emoji favicon (data URI) — no static asset needed. -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌀</text></svg>">
+
+<!-- MathJax v3: renders the \(...\) / \[...\] wrappers that kramdown's
+     math_engine: mathjax emits for $$...$$ spans and blocks. -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+
+</head>
+
+<body>
+  <a class="skip-to-main" href="#main-content">Skip to main content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+  <symbol id="svg-link" viewBox="0 0 24 24">
+  <title>Link</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-link">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+</symbol>
+
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+  <title>Menu</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu">
+    <line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</symbol>
+
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+  <title>Expand</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+    <polyline points="9 18 15 12 9 6"></polyline>
+  </svg>
+</symbol>
+
+  <!-- Feather. MIT License: https://github.com/feathericons/feather/blob/master/LICENSE -->
+<symbol id="svg-external-link" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-external-link">
+  <title id="svg-external-link-title">(external link)</title>
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+</symbol>
+
+  
+    <symbol id="svg-doc" viewBox="0 0 24 24">
+  <title>Document</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-file">
+    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>
+  </svg>
+</symbol>
+
+    <symbol id="svg-search" viewBox="0 0 24 24">
+  <title>Search</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+    <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+</symbol>
+
+  
+  
+    <!-- Bootstrap Icons. MIT License: https://github.com/twbs/icons/blob/main/LICENSE.md -->
+<symbol id="svg-copy" viewBox="0 0 16 16">
+  <title>Copy</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+  </svg>
+</symbol>
+<symbol id="svg-copied" viewBox="0 0 16 16">
+  <title>Copied</title>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+    <path d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3Zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3Z"/>
+    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5v-1Zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708Z"/>
+  </svg>
+</symbol>
+
+  
+</svg>
+
+  
+    <header class="side-bar">
+  <div class="site-header">
+    <a href="/nrcats/" class="site-title lh-tight">
+  nrcats
+
+</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Main" id="site-nav" class="site-nav">
+  
+  
+    <ul class="nav-list"><li class="nav-list-item"><a href="/nrcats/" class="nav-list-link">Home</a></li><li class="nav-list-item"><a href="/nrcats/installation.html" class="nav-list-link">Installation</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="Tutorials submenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="/nrcats/tutorials/" class="nav-list-link">Tutorials</a><ul class="nav-list"><li class="nav-list-item"><a href="/nrcats/tutorials/load-waveform.html" class="nav-list-link">Loading a waveform</a></li><li class="nav-list-item"><a href="/nrcats/tutorials/cross-catalog.html" class="nav-list-link">Cross-catalog comparison</a></li><li class="nav-list-item"><a href="/nrcats/tutorials/surrogate-comparison.html" class="nav-list-link">NR vs surrogate comparison</a></li></ul></li><li class="nav-list-item"><a href="/nrcats/catalogs.html" class="nav-list-link">Catalog Reference</a></li><li class="nav-list-item"><a href="/nrcats/catalog_organization.html" class="nav-list-link">Catalog Organization</a></li><li class="nav-list-item"><a href="/nrcats/waveform.html" class="nav-list-link">WaveformModes Guide</a></li><li class="nav-list-item"><a href="/nrcats/architecture.html" class="nav-list-link">Architecture</a></li><li class="nav-list-item"><button class="nav-list-expander btn-reset" aria-label="API Reference submenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+      </button><a href="/nrcats/api/" class="nav-list-link">API Reference</a><ul class="nav-list"><li class="nav-list-item"><a href="/nrcats/api/catalog.html" class="nav-list-link">nrcats.catalog</a></li><li class="nav-list-item"><a href="/nrcats/api/rit.html" class="nav-list-link">nrcats.rit</a></li><li class="nav-list-item"><a href="/nrcats/api/sxs.html" class="nav-list-link">nrcats.sxs</a></li><li class="nav-list-item"><a href="/nrcats/api/maya.html" class="nav-list-link">nrcats.maya</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_modes.html" class="nav-list-link">nrcats.waveform.modes</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_matching.html" class="nav-list-link">nrcats.waveform.matching</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_loaders.html" class="nav-list-link">nrcats.waveform.loaders</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_units.html" class="nav-list-link">nrcats.waveform.units</a></li><li class="nav-list-item"><a href="/nrcats/api/surrogate.html" class="nav-list-link">nrcats.surrogate</a></li><li class="nav-list-item"><a href="/nrcats/api/comparisons.html" class="nav-list-link">nrcats.comparisons</a></li><li class="nav-list-item"><a href="/nrcats/api/classification.html" class="nav-list-link">nrcats.classification</a></li><li class="nav-list-item"><a href="/nrcats/api/metadata.html" class="nav-list-link">nrcats.metadata</a></li><li class="nav-list-item"><a href="/nrcats/api/registry.html" class="nav-list-link">nrcats.registry</a></li><li class="nav-list-item"><a href="/nrcats/api/lvc.html" class="nav-list-link">nrcats.lvc</a></li><li class="nav-list-item"><a href="/nrcats/api/utils.html" class="nav-list-link">nrcats.utils</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_frame.html" class="nav-list-link">nrcats.waveform.frame</a></li><li class="nav-list-item"><a href="/nrcats/api/waveform_detectors.html" class="nav-list-link">nrcats.waveform.detectors</a></li></ul></li><li class="nav-list-item"><a href="/nrcats/package.html" class="nav-list-link">Package Internals</a></li><li class="nav-list-item"><a href="/nrcats/goal.html" class="nav-list-link">Scientific Goal</a></li><li class="nav-list-item"><a href="/nrcats/contributing.html" class="nav-list-link">Contributing</a></li><li class="nav-list-item"><a href="/nrcats/changelog.html" class="nav-list-link">Changelog</a></li></ul>
+  
+</nav>
+
+
+<div class="d-md-block d-none site-footer">
+  
+  
+    This site uses <a href="https://github.com/just-the-docs/just-the-docs">Just the Docs</a>, a documentation theme for Jekyll.
+  
+  </div>
+</header>
+
+  
+  <div class="main" id="top">
+    <div id="main-header" class="main-header">
+  
+    
+
+<div class="search" role="search">
+  <div class="search-input-wrap">
+    <input type="text" id="search-input" class="search-input" tabindex="0" placeholder="Search nrcats" autocomplete="off">
+    <label for="search-input" class="search-label">
+      <span class="sr-only">Search nrcats</span>
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><use xlink:href="#svg-search"></use></svg>
+    </label>
+  </div>
+  <div id="search-results" class="search-results"></div>
+</div>
+
+  
+  
+  
+    <nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    
+      <li class="aux-nav-list-item">
+        <a href="https://github.com/gwnrtools/nrcats" class="site-button"
+          
+          target="_blank" rel="noopener noreferrer"
+          
+        >
+          nrcats on GitHub
+        </a>
+      </li>
+    
+  </ul>
+</nav>
+
+  
+</div>
+
+    <div class="main-content-wrap">
+      <nav aria-label="Breadcrumb" class="breadcrumb-nav">
+  <ol class="breadcrumb-nav-list">
+    <li class="breadcrumb-nav-list-item"><a href="/nrcats/api/">API Reference</a></li>
+    <li class="breadcrumb-nav-list-item"><span>nrcats.waveform.detectors</span></li>
+  </ol>
+</nav>
+
+
+      <div id="main-content" class="main-content">
+        <main>
+          
+            <!-- GENERATED FILE — DO NOT EDIT. Regenerate with `python bin/generate_api_docs.py`. -->
+<h1 id="nrcatswaveformdetectors">
+  
+  
+    <a href="#nrcatswaveformdetectors" class="anchor-heading" aria-labelledby="nrcatswaveformdetectors"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">nrcats.waveform.detectors</code>
+  
+  
+</h1>
+    
+
+<p>Observatories: one place where a name resolves to a noise curve and a band.</p>
+
+<p>Every quantity in these comparisons is a noise-weighted overlap, so it depends
+on the observatory twice – through the weighting across the band, and through
+the band’s edges.  Measuring the same waveforms in three observatories is then
+one argument changed, <em>provided</em> the mapping from a name to a curve lives in
+exactly one place.  Two copies of that mapping drift, and a comparison whose
+noise curve differs between two code paths is not a comparison.</p>
+
+<p>Curves come from <code class="language-plaintext highlighter-rouge">pycbc.psd</code>’s LALSimulation set where it has them, so none
+is hand-entered; the two it does not have – Cosmic Explorer’s current official
+40 km and 20 km baselines (CE-T2000017 v009, 2025) – are shipped as data files
+under <code class="language-plaintext highlighter-rouge">waveform/data/</code> with their origin in <code class="language-plaintext highlighter-rouge">psd_file</code> and resolved by
+:func:<code class="language-plaintext highlighter-rouge">psd_from_name</code>, so a matcher given a registry label builds the right
+curve without knowing where it lives.</p>
+
+<p>Measured sensitivity, <code class="language-plaintext highlighter-rouge">sqrt(S_n)</code> in strain per root-Hz, on the grid these
+comparisons use::</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>                                  5 Hz     10 Hz     20 Hz    100 Hz
+aLIGOZeroDetHighPower           4.9e-22   9.7e-23   2.1e-23   3.9e-24
+CosmicExplorerP1600143          1.2e-22   7.3e-25   2.0e-25   1.6e-25
+CE40 (T2000017 v009, 40 km)     8.0e-24   6.8e-25   2.6e-25   2.1e-25
+CE20 (T2000017 v009, 20 km)     1.4e-23   1.3e-24   4.7e-25   3.2e-25
+EinsteinTelescopeP1600143       3.6e-24   1.2e-24   9.4e-25   3.9e-25
+CosmicExplorerPessimistic...    2.6e-20   2.1e-24   3.9e-25   2.5e-25
+CosmicExplorerWideband...       1.2e-22   7.4e-25   2.5e-25   2.1e-25
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">CosmicExplorerP1600143</code> is the 2016 curve; the collaboration has superseded
+it, and against the current 40 km baseline it is 1.3x <em>more</em> sensitive over
+20-100 Hz and worse below 11.5 Hz.  It is kept as <code class="language-plaintext highlighter-rouge">CE</code> because results were
+published with it; new work should name <code class="language-plaintext highlighter-rouge">CE40</code>.  <code class="language-plaintext highlighter-rouge">EinsteinTelescopeP1600143</code>
+equals the official ET-D single-interferometer curve (ET-0000A-18) to four
+figures at every frequency checked, so <code class="language-plaintext highlighter-rouge">ET</code> needs no file.</p>
+
+<p>Two things in that table decide how the results should be read.  <strong>The 2016
+Cosmic Explorer curve’s advantage starts at 10 Hz</strong>: it is 130 times more
+sensitive than Advanced LIGO there and 4 times at 5 Hz, and the pessimistic
+variant is fifty times <em>less</em> sensitive than Advanced LIGO at 5 Hz.  <strong>The
+Einstein Telescope’s and the current Cosmic Explorer’s start lower</strong>: at 5 Hz
+ET is thirty times more sensitive than the 2016 curve, but only 2.3 times more
+than CE40, which overtakes it above 8 Hz.  So the low-frequency reach depends
+on the curve as well as on the observatory, and any statement about which
+observatory a numerical waveform’s error matters most for has to say at which
+mass – because the frequency a numerical waveform <em>starts</em> at, in Hz, falls
+as 1/M.</p>
+
+<p>The low cutoff is therefore not simply the detector’s.  A numerical waveform has
+finite length, so its own starting frequency bounds the band from below; at
+40 Msun an SXS waveform begins near 20 Hz and reaching 5 Hz would need of order
+forty times more inspiral than the catalogs publish.  :func:<code class="language-plaintext highlighter-rouge">band</code> returns the
+binding constraint along with the value, so every result can say which one set
+its band rather than leaving the reader to assume.</p>
+<h2 class="no_toc text-delta" id="contents">
+  
+  
+    <a href="#contents" class="anchor-heading" aria-labelledby="contents"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Contents
+  
+  
+</h2>
+    
+
+<ol id="markdown-toc">
+  <li><a href="#nrcatswaveformdetectors" id="markdown-toc-nrcatswaveformdetectors"><code class="language-plaintext highlighter-rouge">nrcats.waveform.detectors</code></a>    <ol>
+      <li><a href="#constants" id="markdown-toc-constants">Constants</a></li>
+      <li><a href="#class-detector" id="markdown-toc-class-detector"><em>class</em> <code class="language-plaintext highlighter-rouge">Detector</code></a></li>
+      <li><a href="#functions" id="markdown-toc-functions">Functions</a>        <ol>
+          <li><a href="#detector" id="markdown-toc-detector"><code class="language-plaintext highlighter-rouge">detector</code></a></li>
+          <li><a href="#band" id="markdown-toc-band"><code class="language-plaintext highlighter-rouge">band</code></a></li>
+          <li><a href="#psd_from_name" id="markdown-toc-psd_from_name"><code class="language-plaintext highlighter-rouge">psd_from_name</code></a></li>
+          <li><a href="#psd_for" id="markdown-toc-psd_for"><code class="language-plaintext highlighter-rouge">psd_for</code></a></li>
+        </ol>
+      </li>
+    </ol>
+  </li>
+</ol><hr />
+<h2 id="constants">
+  
+  
+    <a href="#constants" class="anchor-heading" aria-labelledby="constants"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Constants
+  
+  
+</h2>
+    
+
+<div class="table-wrapper"><table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DETECTORS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">{'aLIGO': Detector(name='aLIGO', psd_name='aLIGOZeroDetHighPower', f_lower=20.0, f_upper=None, reference='Advanced LIGO design sensitivity, zero-detuned high power', note='the default throughout this work; every published number uses it'), 'CE': Detector(name='CE', psd_name='CosmicExplorerP1600143', f_lower=5.0, f_upper=None, reference='LIGO-P1600143', note='sensitive from ~10 Hz, where it is 130x better than Advanced LIGO; at 5 Hz it is 4x better, so 5-10 Hz is carried but contributes little'), 'CE40': Detector(name='CE40', psd_name='CosmicExplorer40km_T2000017v009', f_lower=5.0, f_upper=None, reference='CE-T2000017 v009, cosmic_explorer_strain.txt: the baseline 40 km detector, https://dcc.cosmicexplorer.org/CE-T2000017/public (zip md5 50221625c73894bb6c15113db2a4d09d, file md5 c65d973c293bf29ab89b0153f578ba64)', note='the current official Cosmic Explorer curve; supersedes CE', psd_file='cosmic_explorer_40km_strain_T2000017v009.txt'), 'CE20': Detector(name='CE20', psd_name='CosmicExplorer20km_T2000017v009', f_lower=5.0, f_upper=None, reference='CE-T2000017 v009, cosmic_explorer_20km_strain.txt: the baseline 20 km detector (file md5 aca1ebf1821f95998cd04d7db59a402c)', note='the proposed second, 20 km Cosmic Explorer', psd_file='cosmic_explorer_20km_strain_T2000017v009.txt'), 'ET': Detector(name='ET', psd_name='EinsteinTelescopeP1600143', f_lower=5.0, f_upper=None, reference='LIGO-P1600143; equal to the official ET-D single-interferometer curve', note='the most sensitive curve here from 5 to 8 Hz'), 'CE-pessimistic': Detector(name='CE-pessimistic', psd_name='CosmicExplorerPessimisticP1600143', f_lower=10.0, f_upper=None, reference='LIGO-P1600143', note='effectively blind below 10 Hz, hence the higher cutoff'), 'CE-wideband': Detector(name='CE-wideband', psd_name='CosmicExplorerWidebandP1600143', f_lower=5.0, f_upper=None, reference='LIGO-P1600143', note='sensitivity check on the CE tuning')}</code></td>
+    </tr>
+  </tbody>
+</table></div><hr />
+<h2 id="class-detector">
+  
+  
+    <a href="#class-detector" class="anchor-heading" aria-labelledby="class-detector"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <em>class</em> <code class="language-plaintext highlighter-rouge">Detector</code>
+  
+  
+</h2>
+    
+
+<p>One observatory: a curve, a band, and where the curve came from.</p>
+<h2 id="functions">
+  
+  
+    <a href="#functions" class="anchor-heading" aria-labelledby="functions"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> Functions
+  
+  
+</h2>
+    
+<h3 id="detector">
+  
+  
+    <a href="#detector" class="anchor-heading" aria-labelledby="detector"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">detector</code>
+  
+  
+</h3>
+    
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">detector</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Detector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Detector</span>
+</code></pre></div></div>
+
+<p>Resolve an observatory name, case-insensitively, with a useful error.</p><hr />
+<h3 id="band">
+  
+  
+    <a href="#band" class="anchor-heading" aria-labelledby="band"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">band</code>
+  
+  
+</h3>
+    
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">band</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Detector</span><span class="p">,</span> <span class="n">f_waveform</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">(f_lower, f_upper, bound_by)</code> for one observatory and one waveform.</p>
+
+<p><code class="language-plaintext highlighter-rouge">f_waveform</code> is the lowest frequency the waveform itself supports, as the
+campaigns already compute it from the model’s starting frequency.  The band
+starts at whichever of the two constraints is higher, and <code class="language-plaintext highlighter-rouge">bound_by</code> says
+which – <code class="language-plaintext highlighter-rouge">"detector"</code>, <code class="language-plaintext highlighter-rouge">"waveform"</code>, or <code class="language-plaintext highlighter-rouge">"equal"</code> – so that a result
+can report whether it was limited by the instrument or by the length of the
+simulation.  Passing <code class="language-plaintext highlighter-rouge">None</code> gives the detector’s own band.</p><hr />
+<h3 id="psd_from_name">
+  
+  
+    <a href="#psd_from_name" class="anchor-heading" aria-labelledby="psd_from_name"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">psd_from_name</code>
+  
+  
+</h3>
+    
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">psd_from_name</span><span class="p">(</span><span class="n">psd_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">delta_f</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">low_freq_cutoff</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>A one-sided PSD from a name: a registry label backed by a data file, or a
+LALSimulation name through <code class="language-plaintext highlighter-rouge">pycbc.psd.from_string</code>.</p>
+
+<p>This is the one place a <code class="language-plaintext highlighter-rouge">psd_name</code> string becomes a curve, so the matchers
+can keep taking names and a registered file-backed curve reaches them
+without any caller knowing the difference.</p><hr />
+<h3 id="psd_for">
+  
+  
+    <a href="#psd_for" class="anchor-heading" aria-labelledby="psd_for"><svg viewBox="0 0 16 16" aria-hidden="true"><use xlink:href="#svg-link"></use></svg></a> <code class="language-plaintext highlighter-rouge">psd_for</code>
+  
+  
+</h3>
+    
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">psd_for</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Detector</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">delta_f</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">f_lower</span><span class="o">=</span><span class="bp">None</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The observatory’s one-sided PSD on a given frequency grid.</p>
+
+<p>Resolves through :func:<code class="language-plaintext highlighter-rouge">psd_from_name</code>, so callers never name a curve or a
+file directly; both live in :data:<code class="language-plaintext highlighter-rouge">DETECTORS</code> alone.</p><hr />
+
+          
+
+          
+            
+          
+        </main>
+        
+<hr>
+<footer>
+  
+    <p><a href="#top" id="back-to-top">Back to top</a></p>
+  
+
+  <p class="text-small mb-0">Copyright &copy; the nrcats developers. Distributed under the <a href="https://github.com/gwnrtools/nrcats/blob/master/LICENSE">GPL license</a>.</p>
+
+  <div class="d-md-none mt-4 fs-2">
+    
+    
+      This site uses <a href="https://github.com/just-the-docs/just-the-docs">Just the Docs</a>, a documentation theme for Jekyll.
+    
+  </div>
+</footer>
+
+      </div>
+    </div>
+    
+      
+
+<div class="search-overlay"></div>
+
+    
+  </div>
+
+  
+</body>
+</html>
+
