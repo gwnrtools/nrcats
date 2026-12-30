@@ -200,6 +200,8 @@ mismatch = wfm_a.match_sphere_averaged(
 )
 ```
 
+The rotation is found by differential evolution with a fixed seed (`seed=0`), so repeated calls return the same value. One search can still stop at a secondary maximum. Where that matters, run several seeds and keep the largest match.
+
 ### `match_sphere_averaged_bms_maximized(other, psd, f_lower, j_max, ...)`
 
 This extended method performs the optimization over the infinite-dimensional **BMS supertranslation** group at null infinity $$\mathcal{I}^+$$ in addition to the standard rigid rotations and shifts. 

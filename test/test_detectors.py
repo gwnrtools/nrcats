@@ -102,7 +102,6 @@ def test_the_three_observatories_give_different_matches():
     for name in ("aLIGO", "CE", "ET"):
         det = D.detector(name)
         lo, hi, _ = D.band(name, 30.0)
-        np.random.seed(0)
         m = w.match_sphere_averaged(
             perturbed,
             None,
@@ -112,6 +111,7 @@ def test_the_three_observatories_give_different_matches():
             delta_t=DT,
             total_mass=40.0,
             distance=1.0,
+            seed=0,
         )
         got[name] = 1.0 - m
 

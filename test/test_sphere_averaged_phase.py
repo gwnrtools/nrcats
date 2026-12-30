@@ -290,6 +290,67 @@ def test_identity_wins_returns_the_identity_rotation(setup, monkeypatch):
     assert np.allclose(np.asarray(R), [1.0, 0.0, 0.0, 0.0], atol=1e-12)
 
 
+# ── repeatability ─────────────────────────────────────────────────────────────
+
+
+@pytest.fixture(scope="module")
+def two_maxima():
+    """A pair whose rotation search can stop at a secondary maximum.
+
+    The mismatch is 6.6e-5 at the best rotation and 1.7e-2 at the other one.
+    Which seeds end at the other one depends on the platform.
+    """
+    other = _chirp_wfm(n_times=512, ell_max=2, seed=1).rotated(
+        quaternionic.array.from_euler_angles(1.5, 2.0, 4.0)
+    )
+    return _chirp_wfm(n_times=512, ell_max=2), _mode_dict(other)
+
+
+def _mismatch(pair, **kwargs):
+    kwargs = dict(delta_t=DT, total_mass=40.0, distance=1.0, **kwargs)
+    return 1.0 - pair[0].match_sphere_averaged(pair[1], None, F_LOWER, **kwargs)
+
+
+def test_repeated_calls_return_the_same_value(two_maxima):
+    np.random.seed(1)
+    first = _mismatch(two_maxima)
+    np.random.seed(5)
+    state = np.random.get_state()[1].copy()
+    assert _mismatch(two_maxima) == first
+    assert np.array_equal(np.random.get_state()[1], state)
+
+
+def test_the_seed_reaches_the_search(two_maxima, monkeypatch):
+    """And seed=k is np.random.seed(k), so results recorded that way still hold."""
+    import scipy.optimize
+
+    search = scipy.optimize.differential_evolution
+    seeds = []
+
+    def recorded(*args, **kwargs):
+        seeds.append(kwargs["seed"])
+        return search(*args, **kwargs)
+
+    monkeypatch.setattr(scipy.optimize, "differential_evolution", recorded)
+    np.random.seed(5)
+    assert _mismatch(two_maxima, seed=None) == _mismatch(two_maxima, seed=5)
+    _mismatch(two_maxima)
+    assert seeds == [None, 5, 0]
+
+
+def test_repeated_bms_calls_return_the_same_value(two_maxima):
+    """Its rotation search drew from numpy's global state even with a seed."""
+    pytest.importorskip("scri")
+    wfm, other = two_maxima
+    kw = dict(delta_t=DT, total_mass=40.0, distance=1.0)
+    kw.update(n_coarse=4, n_starts=1, maxfev=20)
+    got = []
+    for state in (1, 5):
+        np.random.seed(state)
+        got.append(wfm.match_sphere_averaged_bms_maximized(other, None, F_LOWER, **kw))
+    assert got[0] == got[1]
+
+
 # ── complete ell blocks ───────────────────────────────────────────────────────
 #
 # A Wigner rotation mixes m within an ell block and is unitary on the whole

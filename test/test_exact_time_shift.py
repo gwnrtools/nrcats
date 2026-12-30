@@ -197,8 +197,7 @@ def test_sphere_averaged_match_reports_the_exact_peak():
     v = w.copy()
     v.data[...] = _shift(np.asarray(w.data), 0.3)
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(0)
-    exact = 1.0 - w.match_sphere_averaged(v, None, F_LOWER, **kw)
+    exact = 1.0 - w.match_sphere_averaged(v, None, F_LOWER, **kw, seed=0)
     assert exact < 2e-6
 
 
@@ -213,9 +212,7 @@ def test_sphere_averaged_rotation_is_fitted_to_the_exact_peak(monkeypatch):
     v.data[...] = _shift(data, 0.3) * (1 + 0.02 * np.sin(3 * t))[:, None]
     v.data[...] *= np.exp(0.02j * m * np.cos(4 * t)[:, None])
     kw = dict(delta_t=DT, total_mass=M_TOT, distance=1.0)
-    np.random.seed(0)
-    default = 1.0 - w.match_sphere_averaged(v, None, F_LOWER, **kw)
+    default = 1.0 - w.match_sphere_averaged(v, None, F_LOWER, **kw, seed=0)
     monkeypatch.setattr(W, "_parabolic_peak_abs", W._interpolated_peak_abs)
-    np.random.seed(0)
-    exact = 1.0 - w.match_sphere_averaged(v, None, F_LOWER, **kw)
+    exact = 1.0 - w.match_sphere_averaged(v, None, F_LOWER, **kw, seed=0)
     assert default == pytest.approx(exact, rel=1e-3)
