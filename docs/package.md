@@ -372,6 +372,7 @@ Controlled by the `NR_CATALOG_CACHE` environment variable (defaults to `~/.cache
 | `scipy` | `InterpolatedUnivariateSpline` for mode resampling |
 | `scri` | Spin-weighted Gaunt coefficients (optional; needed for BMS optimization) |
 | `gwsurrogate` | NRSur7dq4 surrogate evaluation (optional; required by `surrogate.py`) |
+| `pyseobnr` | SEOBNRv5HM and SEOBNRv5PHM modes (optional; the `eob` extra) |
 
 ---
 
