@@ -1,10 +1,10 @@
-"""generate_lalsim_modes returns h_lm in the convention of the catalogs."""
+"""generate_modes returns h_lm in the convention of the catalogs."""
 
 import numpy as np
 import pytest
 from pycbc.types import TimeSeries
 
-from nrcats import lalsim_interface
+from nrcats import approximants
 
 DELTA_T = 1.0 / 4096
 PARAMS = dict(mass1=24.0, mass2=16.0, f_lower=20.0)
@@ -32,14 +32,25 @@ def test_modes_are_h_lm_and_not_its_conjugate(monkeypatch, time_bounds):
             for em in (2, 1, -2)
         }
 
-    monkeypatch.setattr(lalsim_interface, "get_td_waveform_modes", fake)
-    modes, _ = lalsim_interface.generate_lalsim_modes(
+    monkeypatch.setattr(approximants, "get_td_waveform_modes", fake)
+    modes, _ = approximants.generate_modes(
         PARAMS, 40.0, delta_t_seconds=DELTA_T, time_bounds=time_bounds
     )
     for (_, em), got in modes.items():
         start = int(round((float(got.start_time) + 0.8) / DELTA_T))
         want = _mode(em)[start : start + len(got)]
         assert np.asarray(got) == pytest.approx(want, abs=1e-3)
+
+
+def test_the_old_names_still_work():
+    """The module was nrcats.lalsim_interface and the function generate_lalsim_modes."""
+    from nrcats import lalsim_interface
+
+    assert lalsim_interface.generate_lalsim_modes is approximants.generate_modes
+    assert (
+        lalsim_interface.lalsim_dict_to_waveform_modes
+        is approximants.lalsim_dict_to_waveform_modes
+    )
 
 
 def test_a_model_matches_the_surrogate_in_its_own_convention():
@@ -50,7 +61,7 @@ def test_a_model_matches_the_surrogate_in_its_own_convention():
     params = dict(PARAMS, spin1z=0.3, spin2z=-0.2, f_lower=30.0)
     try:
         load_nrsur7dq4()
-        lal_modes, _ = lalsim_interface.generate_lalsim_modes(
+        lal_modes, _ = approximants.generate_modes(
             params, 40.0, delta_t_seconds=DELTA_T
         )
     except Exception as exc:  # the model or its data is not installed
