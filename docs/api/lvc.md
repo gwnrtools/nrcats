@@ -488,7 +488,10 @@ and the rotation angle :math:`\alpha` from the H5 file
 > 
 > theta : Returned inclination angle of source in NR coordinates.
 > psi :   Returned azimuth angle of source in NR coordinates.
-> alpha: Returned polarisation angle.
+> alpha: Returned polarisation angle, with the sign that
+>        ``WaveformModes.evaluate([theta, psi, alpha])`` expects: it multiplies
+>        the strain by exp(+2i alpha), where LAL multiplies by exp(-2i alpha_LAL)
+>        (``LALSimIMRNRWaveforms.c``). So alpha = -alpha_LAL, in [-pi, pi].
 > h5_file: h5py object of the NR HDF5 file.
 > inclination: inclination of source in LAL source frame.
 > phi_ref: Orbital reference phase.
