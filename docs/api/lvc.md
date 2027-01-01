@@ -458,7 +458,7 @@ NR frame to the  frame.
 ### `get_nr_to_lal_rotation_angles`
 
 ```python
-get_nr_to_lal_rotation_angles(h5_file: object, sim_metadata: dict, inclination: float, phi_ref: float = 0, f_ref: float | None = None, t_ref: float | None = None, tol: float = 1e-06) -> tuple
+get_nr_to_lal_rotation_angles(h5_file: object, sim_metadata: dict, inclination: float, phi_ref: float = 0, f_ref: float | None = None, t_ref: float | None = None, tol: float | None = None) -> tuple
 ```
 
 Get the angular coordinates :math:`\theta, \phi`
@@ -474,7 +474,7 @@ and the rotation angle :math:`\alpha` from the H5 file
 | `f_ref` | `float` | The reference orbital frequency or time |
 | `t_ref` | `float` | The reference orbital frequency or time |
 | `sim_metadata` | `dict` | The sim_metadata of the waveform file. |
-| `tol` | `float` | The tolerance to use to allow floating point representation errors. |
+| `tol` | `float` | *Deprecated.* Not used any more: the angles are computed without special cases. Passing it raises a ``DeprecationWarning``. |
 
 #### Returns
 
@@ -488,7 +488,10 @@ and the rotation angle :math:`\alpha` from the H5 file
 > 
 > theta : Returned inclination angle of source in NR coordinates.
 > psi :   Returned azimuth angle of source in NR coordinates.
-> alpha: Returned polarisation angle.
+> alpha: Returned polarisation angle, with the sign that
+>        ``WaveformModes.evaluate([theta, psi, alpha])`` expects: it multiplies
+>        the strain by exp(+2i alpha), where LAL multiplies by exp(-2i alpha_LAL)
+>        (``LALSimIMRNRWaveforms.c``). So alpha = -alpha_LAL, in [-pi, pi].
 > h5_file: h5py object of the NR HDF5 file.
 > inclination: inclination of source in LAL source frame.
 > phi_ref: Orbital reference phase.

@@ -18,6 +18,7 @@ from sxs import WaveformModes as sxs_WaveformModes
 from nrcats import metadata as md
 from nrcats import utils
 from nrcats.lvc import (
+    _warn_tol_unused,
     check_interp_req,
     get_nr_to_lal_rotation_angles,
     get_ref_vals,
@@ -511,7 +512,7 @@ class WaveformModes(sxs_WaveformModes):
         return self.f_lower_at_1Msun(t=t_eval) / total_mass
 
     def get_polarizations(
-        self, inclination, coa_phase, f_ref=None, t_ref=None, tol=1e-6
+        self, inclination, coa_phase, f_ref=None, t_ref=None, tol=None
     ):
         """Sum over modes and return plus/cross GW polarizations.
 
@@ -522,9 +523,11 @@ class WaveformModes(sxs_WaveformModes):
         coa_phase : float
             Coalescence orbital phase (radians).
         tol : float, optional
-            Floating-point tolerance for rotation angle computation (1e-6).
+            *Deprecated.* Not used any more; passing it raises a
+            ``DeprecationWarning``.
         """
-        angles = self.get_angles(inclination, coa_phase, f_ref, t_ref, tol)
+        _warn_tol_unused(tol, stacklevel=2)
+        angles = self.get_angles(inclination, coa_phase, f_ref, t_ref)
         return self.evaluate([angles["theta"], angles["psi"], angles["alpha"]])
 
     def get_td_waveform(
@@ -538,7 +541,7 @@ class WaveformModes(sxs_WaveformModes):
         t_ref=None,
         k=3,
         kind=None,
-        tol=1e-6,
+        tol=None,
         lal_convention=False,
         delta_t_seconds=None,
         delta_t_Msun=None,
@@ -562,6 +565,9 @@ class WaveformModes(sxs_WaveformModes):
             Sample spacing in dimensionless M units.
         delta_t : float, optional
             *Deprecated.* Use ``delta_t_seconds`` or ``delta_t_Msun`` instead.
+        tol : float, optional
+            *Deprecated.* Not used any more; passing it raises a
+            ``DeprecationWarning``.
         lal_convention : bool, optional
             If True, return h₊ − i h× (LAL convention).  Default returns
             h₊ + i h× (imaginary part = +h×).
@@ -590,7 +596,7 @@ class WaveformModes(sxs_WaveformModes):
             t_relax=t_relax,
         )
 
-    def get_angles(self, inclination, coa_phase, f_ref=None, t_ref=None, tol=1e-6):
+    def get_angles(self, inclination, coa_phase, f_ref=None, t_ref=None, tol=None):
         """Get the inclination, azimuthal and polarization angles
         of the observer in the NR source frame.
 
@@ -603,7 +609,8 @@ class WaveformModes(sxs_WaveformModes):
         f_ref, t_ref : float, optional
             Reference frequency and time.
         tol : float, optional
-            Tolerance for rotation angle computation (1e-6).
+            *Deprecated.* Not used any more; passing it raises a
+            ``DeprecationWarning``.
 
         Returns
         -------
@@ -611,6 +618,7 @@ class WaveformModes(sxs_WaveformModes):
             Angles dict with keys ``theta``, ``psi``, ``alpha``, and
             optionally ``t_ref``, ``f_ref``.
         """
+        _warn_tol_unused(tol, stacklevel=2)
         obs_phi_ref = self.get_obs_phi_ref_from_obs_coa_phase(
             coa_phase=coa_phase, t_ref=t_ref, f_ref=f_ref
         )
@@ -622,7 +630,6 @@ class WaveformModes(sxs_WaveformModes):
                 phi_ref=obs_phi_ref,
                 f_ref=f_ref,
                 t_ref=t_ref,
-                tol=tol,
             )
         return angles
 
