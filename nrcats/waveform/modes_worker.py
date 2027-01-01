@@ -19,39 +19,121 @@ import spherical
 from sxs import TimeSeries as sxs_TimeSeries
 
 from nrcats import utils
+from nrcats.waveform.frame import _to_scri
 from nrcats.waveform.units import _modal_dt
 
 logger = logging.getLogger(__name__)
 
 
 def _interpolated_peak_abs(q):
-    """Peak of ``|q|`` refined below the sample spacing.
+    """Maximum of ``|q(t)|`` over a continuous time shift, ``q`` a circular
+    correlation on the sample grid.  See :func:`_band_limited_peak`."""
+    return _band_limited_peak(q, "abs")[0]
 
-    The time maximization in the sphere-averaged matches is a discrete argmax
-    over ``|ifft(...)|``, which quantizes the time shift to one sample.  That
-    quantization is not a small effect at the mismatches this code exists to
-    measure: a peak sitting half a sample from a grid point is recovered at the
-    value of its neighbour, and the resulting error grows as the mismatch
-    shrinks, because a smaller mismatch means a sharper peak.  It is the
-    mechanism behind the sample-rate sensitivity documented in findings 5k of
-    the catalog-comparison-paper repo, where the SXS (2,2) median moved by a
-    factor of 2.5 between 4096 Hz and 16384 Hz with nothing near Nyquist.
 
-    Three points around the discrete maximum determine a parabola, and its
-    vertex estimates the true peak.  This is the same correction
-    ``pycbc.filter.match(subsample_interpolation=True)`` applies, reproduced
-    here because these functions maximize over time themselves rather than
-    calling pycbc; keeping the two consistent is what makes a sphere-averaged
-    mismatch comparable with a single-mode one.
+def _interpolated_peak_real(q):
+    """Maximum of ``Re q(t)`` over a continuous time shift: the match at a
+    fixed polarisation angle, where a negative peak is an anti-correlation
+    rather than a match.  See :func:`_band_limited_peak`."""
+    return _band_limited_peak(q, "real")[0]
 
-    Neighbours wrap: ``q`` is a circular correlation, so index ``-1`` and index
-    ``n`` are the genuine adjacent lags, not out-of-range.
 
-    Returns the interpolated peak value.  Degenerate parabolas -- a flat or
-    upward-curving triple, which occur when the peak is exactly on a sample or
-    the series is constant -- fall back to the discrete maximum.
+def _band_limited_peak(q, part="abs"):
+    """Peak of a sampled circular correlation, evaluated exactly between samples.
+
+    Every match here maximises over a time shift by taking the peak of a
+    correlation computed with an FFT, which samples it only at whole-sample
+    lags.  The correlation of two band-limited series is itself band-limited
+    and periodic, so its DFT interpolant *is* the correlation at any fractional
+    lag: with ``Q = fft(q) / n`` and signed integer frequencies ``k``,
+
+        q(j + d) = sum_k Q_k exp(2 pi i k (j + d) / n).
+
+    This maximises ``|q(j + d)|`` (or ``Re q``) over ``d`` in [-1, 1] about a
+    discrete peak ``j`` with a bounded Brent search, summing over the bins that
+    carry signal.  It replaces a parabola through three samples
+    (:func:`_parabolic_peak`), whose error is small but not negligible against
+    the mismatches it reports: on SXS:BBH:1155's (2,2) against NRSur7dq4 at
+    M = 40 the parabola left 16384 Hz 2.4% above the converged 9.6636e-6 (a
+    sample-rate dependence the catalog-comparison-paper's findings 5bj traced
+    to it); evaluated exactly, 16384 and 32768 Hz agree to 2e-6.
+
+    The largest sample need not belong to the highest peak: ``Re q`` has a peak
+    every carrier cycle, and ``|q|`` several when the band reaches the Nyquist
+    frequency.  So the search starts from ``q`` sampled four times as finely, and
+    refines every peak that could be the highest.
+
+    ``part`` is ``"abs"`` (the maximum over a constant phase) or ``"real"`` (at
+    fixed phase).  Returns the peak, never below the largest sample, and its lag
+    in samples.  The cost is two FFTs and some twenty sums over the band, so an
+    optimiser that evaluates a match many times can search with
+    :func:`_parabolic_peak_abs` and finish with this.
     """
-    a = np.abs(q)
+    from scipy.optimize import minimize_scalar
+
+    z = np.asarray(q, dtype=complex)
+    n = z.size
+    modulus = part == "abs"
+    y = np.abs(z) if modulus else z.real
+    lag = int(np.argmax(y))
+    peak, lag = float(y[lag]), float(lag)
+    if n < 3 or not np.any(z):
+        return peak, lag
+    Q = np.fft.fft(z) / n
+    keep = np.flatnonzero(np.abs(Q) > 1e-14 * np.abs(Q).max())
+
+    N, half = 4 * n, n // 2
+    padded = np.zeros(N, dtype=complex)
+    padded[: n - half], padded[-half:] = Q[: n - half], Q[-half:]
+    fine = np.fft.ifft(padded) * N
+    y = np.abs(fine) if modulus else fine.real
+    w = 2j * np.pi * (np.fft.fftfreq(n)[keep] * n) / N
+
+    def negative(d, base):
+        s = np.sum(base * np.exp(w * d))
+        return -float(abs(s) if modulus else s.real)
+
+    # A peak is within half a fine sample of its largest one, so to second order
+    # it is higher by at most an eighth of the second difference there.  Twice
+    # that is allowed for, which bounds any oscillation sampled 3.5 times a cycle
+    # or more; ``Re q`` has at least eight here and ``|q|^2`` at least four.
+    drop = 2.0 * y - np.roll(y, 1) - np.roll(y, -1)
+    tops = np.flatnonzero((y >= np.roll(y, 1)) & (y >= np.roll(y, -1)))
+    bound = y[tops] + 0.25 * drop[tops]
+    for k in np.argsort(-bound):
+        if bound[k] - peak <= 1e-14 * abs(peak):
+            break
+        res = minimize_scalar(
+            negative,
+            args=(Q[keep] * np.exp(w * tops[k]),),
+            bounds=(-1.0, 1.0),
+            method="bounded",
+            options={"xatol": 1e-7},
+        )
+        if -res.fun > peak:
+            peak, lag = -res.fun, float(tops[k] + res.x) / 4
+    return peak, lag
+
+
+def _parabolic_peak_abs(q):
+    """:func:`_parabolic_peak` of ``|q|``: the cheap estimate the rotation
+    search of :func:`match_sphere_averaged` starts with; it finishes on
+    :func:`_interpolated_peak_abs`."""
+    return _parabolic_peak(np.abs(q))
+
+
+def _parabolic_peak(y):
+    """Peak of a real series ``y`` from the parabola through the three samples
+    around its maximum -- the correction
+    ``pycbc.filter.match(subsample_interpolation=True)`` applies.
+
+    On SXS:BBH:1155's (2,2) its error was 2.3e-7 of the peak, 2.4% of the
+    mismatch measured, and it grows as the sample spacing does; good enough to
+    steer a search, not to report.  Neighbours wrap (``y`` is circular).  Degenerate
+    parabolas -- flat, upward-curving, or a vertex outside the bracket --
+    fall back to the largest sample, and the result is never below it.
+    """
+    a = np.asarray(y, dtype=float)
     i = int(np.argmax(a))
     n = a.size
     if n < 3:
@@ -190,8 +272,24 @@ def _analysis_setup(
     n2 = min(len(arr2[k]) for k in common_modes)
 
     if alignment == "peak":
-        i1 = _get_merger_index(arr1[ref])
-        i2 = _get_merger_index(arr2[ref])
+        # Locate the peak on the rotation-invariant amplitude, not on the
+        # reference mode.  These matches maximize over SO(3), and in a frame
+        # far from the reference frame the (2,2) mode is a beating mixture of
+        # every m in its block whose |h| peaks somewhere else: the last
+        # prominent peak lands on a beat, the two windows cover different
+        # stretches of the same signal, and no rotation can then make them
+        # agree.  Measured on a synthetic chirp rotated by Euler angles
+        # (0.7, 1.1, 2.3): peak on |h_22| 0.4926, on this amplitude 1.0000;
+        # rotations up to beta ~ 0.6 were undone either way.  sum_m |h_lm|^2
+        # is invariant under rotation within each complete ell block, so the
+        # window no longer depends on the frame the search is about to move
+        # (catalog-comparison-paper findings 5ac).
+        m1 = min(len(arr1[k]) for k in common_modes)
+        m2 = min(len(arr2[k]) for k in common_modes)
+        amp1 = np.sqrt(sum(np.abs(arr1[k][:m1]) ** 2 for k in common_modes))
+        amp2 = np.sqrt(sum(np.abs(arr2[k][:m2]) ** 2 for k in common_modes))
+        i1 = _get_merger_index(amp1)
+        i2 = _get_merger_index(amp2)
         before = min(i1, i2)
         after = min(n1 - i1, n2 - i2)
         s1, e1 = i1 - before, i1 + after
@@ -427,6 +525,20 @@ def get_td_waveform(
         return wfm.to_pycbc(np.conjugate(h))
 
 
+def _mode_series(val):
+    """One mode of a dict: a series, or PyCBC's ``(Re h_lm, Im h_lm)`` pair joined.
+
+    ``pycbc.waveform.get_td_waveform_modes`` returns the pair.  Its first element
+    alone is not the mode: a match against it loses the sense of rotation and
+    depends on the phase of the mode.
+    """
+    if not isinstance(val, (tuple, list)):
+        return val
+    if len(val) == 2 and not np.iscomplexobj(val[0]):
+        return val[0] + 1j * val[1]
+    return val[0]
+
+
 def match_single_mode(
     wfm,
     other,
@@ -463,8 +575,8 @@ def match_single_mode(
 
     # Complex modes throughout: the merger index, the taper and the alignment
     # are all defined on the envelope |h_lm|, which Re(h_lm) cannot give since
-    # it passes through zero every half cycle.  compute_mode_match takes the
-    # real part itself, at the filter, where it costs nothing.
+    # it passes through zero every half cycle.  compute_mode_match keeps the
+    # modes complex at the filter as well (see the note there).
     h1 = wfm.get_mode(
         ell,
         em,
@@ -477,8 +589,7 @@ def match_single_mode(
     if isinstance(other, dict):
         if (ell, em) not in other:
             raise KeyError(f"Mode ({ell}, {em}) not found in other waveform dict.")
-        val = other[(ell, em)]
-        h2 = val[0] if isinstance(val, (tuple, list)) else val
+        h2 = _mode_series(other[(ell, em)])
     else:
         h2 = other.get_mode(
             ell,
@@ -517,6 +628,7 @@ def match_sphere_averaged(
     min_cycles=None,
     alignment="peak",
     taper_fraction=None,
+    seed=0,
 ):
     """Implementation of :meth:`WaveformModes.match_sphere_averaged`.
 
@@ -532,7 +644,7 @@ def match_sphere_averaged(
     would shift modes relative to one another, and the relative phase between
     modes is precisely what the SO(3) rotation is being fitted to.
     """
-    from scipy.optimize import differential_evolution
+    from scipy.optimize import differential_evolution, minimize
     from scipy.fft import fft, ifft
 
     from nrcats.waveform.matching import MIN_CYCLES_AT_BAND_EDGE, TAPER_FRACTION
@@ -567,7 +679,7 @@ def match_sphere_averaged(
             delta_t_seconds=delta_t,
         )
         if isinstance(other, dict):
-            h2_ts_dict[(ell, m)] = other[(ell, m)]
+            h2_ts_dict[(ell, m)] = _mode_series(other[(ell, m)])
         else:
             h2_ts_dict[(ell, m)] = other.get_mode(
                 ell,
@@ -617,7 +729,7 @@ def match_sphere_averaged(
     wigner = spherical.Wigner(wfm.ell_max)
     ells_in_common = set(ell for ell, m in common_modes)
 
-    def objective_function(x):
+    def objective_function(x, exact=False):
         alpha, beta, gamma = x
         R = quaternionic.array.from_euler_angles(alpha, beta, gamma)
         D_full = wigner.D(R)
@@ -684,7 +796,10 @@ def match_sphere_averaged(
         # same order as the NR-against-surrogate mismatches this function
         # exists to measure -- and a quarter-turn destroyed the match
         # outright.
-        max_inner_prod = df * N_pad * _interpolated_peak_abs(_q)
+        # The parabola for the global search; the exact band-limited peak for
+        # the polish that follows it and the value reported (_band_limited_peak).
+        _peak = _interpolated_peak_abs if exact else _parabolic_peak_abs
+        max_inner_prod = df * N_pad * _peak(_q)
 
         overlap = max_inner_prod / np.sqrt(total_norm1_sq * total_norm2_sq)
         if np.isnan(overlap):
@@ -695,7 +810,7 @@ def match_sphere_averaged(
     bounds = [(0, 2 * np.pi), (0, np.pi), (0, 2 * np.pi)]
 
     identity = [0.0, 0.0, 0.0]
-    identity_mismatch = objective_function(identity)
+    identity_mismatch = objective_function(identity, exact=True)
     logger.info(
         "      [DEBUG] Sphere-averaged match at Identity Rotation: "
         f"{1.0 - identity_mismatch:.6f}"
@@ -710,6 +825,14 @@ def match_sphere_averaged(
         tol=1e-3,
         mutation=(0.5, 1.0),
         recombination=0.7,
+        polish=False,
+        seed=seed,
+    )
+    # differential_evolution's own polish, run on the exact peak instead.  An
+    # optimiser steered by the parabola fits its error as well: the exact
+    # mismatch at the rotation it chose was 1-2% high at 4096 Hz.
+    result = minimize(
+        objective_function, result.x, args=(True,), method="L-BFGS-B", bounds=bounds
     )
 
     # Take the better of the two.  Differential evolution is stochastic and
@@ -757,8 +880,7 @@ def _build_supertranslation(values, layout, j_max):
     """Pack real parameters into scri's complex, ell=0-based coefficient array."""
     alpha = np.zeros((j_max + 1) ** 2, dtype=complex)
 
-    def idx(ell, m):
-        return ell * ell + (ell + m)
+    idx = spherical.Yindex  # (ell, m), counted from ell = 0
 
     for value, (ell, m, part) in zip(values, layout):
         if m == 0:
@@ -787,14 +909,22 @@ def match_sphere_averaged_bms_maximized(
     alignment="peak",
     taper_fraction=None,
     alpha_max_M=10.0,
+    boost_max=0.0,
     seed_rotation=True,
     n_coarse=128,
     n_starts=3,
     maxfev=800,
-    seed=None,
+    seed=0,
     return_transformation=False,
 ):
     """Implementation of :meth:`WaveformModes.match_sphere_averaged_bms_maximized`.
+
+    ``boost_max`` (units of c) adds a Lorentz boost to the search: three more
+    coordinates, each in [-boost_max, boost_max], passed to ``scri`` as
+    ``boost_velocity``.  The default of 0 searches no boost at all and leaves
+    every existing call unchanged.  SXS v3 records boosts of median 1.4e-5 c
+    and at most 1.7e-3 c (catalog-comparison-paper findings 5aa), which sets
+    the scale a caller should choose.
 
     ``wfm`` is the :class:`WaveformModes` instance; see the method for the full
     parameter and return documentation.
@@ -809,7 +939,7 @@ def match_sphere_averaged_bms_maximized(
     from nrcats.waveform.matching import MIN_CYCLES_AT_BAND_EDGE, TAPER_FRACTION
 
     try:
-        import scri
+        import scri  # noqa: F401 -- fail here, with the install hint
     except ImportError as e:
         raise ImportError(
             "The 'scri' package is required for BMS supertranslation optimization. "
@@ -857,8 +987,7 @@ def match_sphere_averaged_bms_maximized(
 
     def _get(src, ell, m):
         if isinstance(src, dict):
-            val = src[(ell, m)]
-            return val[0] if isinstance(val, (tuple, list)) else val
+            return _mode_series(src[(ell, m)])
         return src.get_mode(
             ell,
             m,
@@ -878,8 +1007,19 @@ def match_sphere_averaged_bms_maximized(
 
     from nrcats import utils as _utils
 
+    # The transformation runs in geometric units -- time in M, strain with r
+    # and M scaled out -- because that is what the scri object below declares
+    # (r_is_scaled_out, m_is_scaled_out) and what the inhomogeneous
+    # supertranslation term h' = h - dbar^2 alpha assumes.  Feeding physical
+    # strain (~1e-18) with alpha in seconds made that term fourteen orders of
+    # magnitude too large for any ell >= 2 coefficient; the ell = 1 search, the
+    # only one ever tested, was immune because dbar^2 alpha vanishes for a
+    # translation.  Measured on a synthetic chirp: a (2,0) element of 2 M moves
+    # the modes by 1e15 in physical units and by a physics-scale factor of ten
+    # in geometric ones (catalog-comparison-paper findings 5ab).
     m_secs = _utils.time_to_physical(total_mass)
-    alpha_bound = abs(alpha_max_M) * m_secs
+    amp = _utils.amp_to_physical(total_mass, distance)
+    alpha_bound = abs(alpha_max_M)  # alpha is searched in units of M
 
     # No fixed analysis window here.  A supertranslation moves the merger in
     # retarded time and shortens the usable span, so a window fixed on the
@@ -888,7 +1028,6 @@ def match_sphere_averaged_bms_maximized(
     # minimum at ~2 M with mismatch 3.7e-3 and made the true answer look
     # *worse*, while re-deriving the window reaches 4.7e-5 at 4 M.  The window
     # is cheap next to the transformation, so it is recomputed per evaluation.
-    ell_min2 = min(ell for ell, _ in other_LM)
     ell_max2 = max(ell for ell, _ in other_LM)
     n2 = min(len(v) for v in arr2.values())
     ref2 = (
@@ -896,55 +1035,61 @@ def match_sphere_averaged_bms_maximized(
         if (2, 2) in common_modes
         else max(common_modes, key=lambda k: float(np.max(np.abs(arr1[k]))))
     )
-    t2 = np.asarray(h2_ts[ref2].sample_times, dtype=float)[:n2]
+    t2 = np.asarray(h2_ts[ref2].sample_times, dtype=float)[:n2] / m_secs  # in M
 
-    def _sidx(ell, m):
-        return ell * ell - ell_min2 * ell_min2 + (ell + m)
-
-    data2 = np.zeros((n2, (ell_max2 + 1) ** 2 - ell_min2**2), dtype=complex)
-    for (ell, m), v in arr2.items():
-        data2[:, _sidx(ell, m)] = v[:n2]
-
-    other_scri = scri.WaveformModes(
-        t=t2,
-        data=np.ascontiguousarray(data2),
-        ell_min=ell_min2,
-        ell_max=ell_max2,
-        frameType=scri.Inertial,
-        dataType=scri.h,
-        r_is_scaled_out=True,
-        m_is_scaled_out=True,
-    )
+    # dimensionless strain
+    other_scri = _to_scri(t2, {k: v[:n2] / amp for k, v in arr2.items()}, ell_max2)
 
     layout = _supertranslation_params(j_max)
+    n_st = len(layout)
+    # The boost block sits between the supertranslation coefficients and the
+    # Euler angles: u = [st (n_st) | boost (n_boost) | euler (3)].  n_boost is
+    # zero unless a boost is asked for, so the vector, the bounds and every
+    # index below are exactly what they were before the block existed.
+    n_boost = 3 if boost_max and boost_max > 0 else 0
+    n_lin = n_st + n_boost
     euler_scale = np.array([2 * np.pi, np.pi, 2 * np.pi])
 
     def _unscale(u):
         """Normalized search coordinates -> physical ones.
 
-        The supertranslation coefficients are O(1e-4) seconds and the Euler
-        angles are O(1) radians.  A simplex built on the raw vector takes steps
-        that are meaningless for one or the other, so the search runs in
-        [-1, 1] per supertranslation coefficient and [0, 1] per angle.
+        The supertranslation coefficients are O(1e-2) M, a boost is
+        O(1e-5) c and the Euler angles are O(1) radians.  A simplex built on
+        the raw vector takes steps that are meaningless for one or another, so
+        the search runs in [-1, 1] per supertranslation coefficient and per
+        boost component, and [0, 1] per angle.
         """
         u = np.asarray(u, dtype=float)
-        return u[: len(layout)] * alpha_bound, u[len(layout) :] * euler_scale
+        return (
+            u[:n_st] * alpha_bound,
+            u[n_st:n_lin] * float(boost_max or 0.0),
+            u[n_lin:] * euler_scale,
+        )
 
     def _mismatch(u):
-        st_values, euler = _unscale(u)
+        st_values, boost, euler = _unscale(u)
         alpha = _build_supertranslation(st_values, layout, j_max)
         R = quaternionic.array.from_euler_angles(*euler)
+        kwargs = dict(
+            supertranslation=alpha,
+            frame_rotation=np.asarray(R, dtype=float).tolist(),
+            ell_max=ell_max2,
+        )
+        if n_boost:
+            kwargs["boost_velocity"] = [float(b) for b in boost]
 
         try:
-            tr = other_scri.transform(
-                supertranslation=alpha,
-                frame_rotation=np.asarray(R, dtype=float).tolist(),
-                ell_max=ell_max2,
-            )
+            tr = other_scri.transform(**kwargs)
         except Exception:
             return 1.0
 
-        arr2t = {k: np.ascontiguousarray(tr.data[:, _sidx(*k)]) for k in common_modes}
+        # Back to physical strain.  A boost v divides the sample spacing by
+        # gamma, 1.4e-6 at the largest v SXS records (1.7e-3 c); that is
+        # neglected here, and costs 4e-9 in the (2,2) mismatch at 40 Msun.
+        arr2t = {
+            k: np.ascontiguousarray(tr.data[:, tr.index(*k)] * amp)
+            for k in common_modes
+        }
         setup = _analysis_setup(
             arr1,
             arr2t,
@@ -996,11 +1141,10 @@ def match_sphere_averaged_bms_maximized(
             return 1.0
         return 1.0 - overlap
 
-    identity = np.zeros(len(layout) + 3)
+    identity = np.zeros(n_lin + 3)
     identity_mismatch = _mismatch(identity)
 
-    n_st = len(layout)
-    bounds = [(-1.0, 1.0)] * n_st + [(0.0, 1.0)] * 3
+    bounds = [(-1.0, 1.0)] * n_lin + [(0.0, 1.0)] * 3
 
     # Coarse pass, then local polish.  The objective is a broad shallow plateau
     # with a narrow deep well at the answer: measured against a known 4 M
@@ -1037,6 +1181,7 @@ def match_sphere_averaged_bms_maximized(
                 min_cycles=min_cycles,
                 alignment=alignment,
                 taper_fraction=taper_fraction,
+                seed=seed,
             )
         except Exception:
             R0 = None
@@ -1055,19 +1200,19 @@ def match_sphere_averaged_bms_maximized(
                         ang[2] % (2 * np.pi),
                     ]
                 )
-                u = np.zeros(len(layout) + 3)
-                u[len(layout) :] = ang / euler_scale
+                u = np.zeros(n_lin + 3)
+                u[n_lin:] = ang / euler_scale
                 starts.append(u)
 
     if n_coarse > 0:
         from scipy.stats import qmc
 
-        sampler = qmc.Sobol(d=n_st, scramble=True, seed=seed)
+        sampler = qmc.Sobol(d=n_lin, scramble=True, seed=seed)
         pts = sampler.random(int(n_coarse)) * 2.0 - 1.0
         # Sweep the supertranslation at the best rotation found so far, not at
         # the identity: in the wrong frame every sample looks equally bad and
         # the sweep ranks noise.
-        rot_for_sweep = min(starts, key=_mismatch)[len(layout) :]
+        rot_for_sweep = min(starts, key=_mismatch)[n_lin:]
         scored = sorted(
             ((_mismatch(np.concatenate([pt, rot_for_sweep])), pt) for pt in pts),
             key=lambda t: t[0],
@@ -1096,11 +1241,12 @@ def match_sphere_averaged_bms_maximized(
 
     match = 1.0 - best_fun
     if return_transformation:
-        st_best, euler_best = _unscale(best_x)
+        st_best, boost_best, euler_best = _unscale(best_x)
         info = {
             "supertranslation": _build_supertranslation(st_best, layout, j_max),
-            "supertranslation_M": np.asarray(st_best) / m_secs,
+            "supertranslation_M": np.asarray(st_best),
             "layout": layout,
+            "boost_velocity": np.asarray(boost_best, dtype=float),
             "frame_rotation": quaternionic.array.from_euler_angles(*euler_best),
             "identity_match": 1.0 - identity_mismatch,
         }

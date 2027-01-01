@@ -3,7 +3,7 @@
 The defect these cover: the per-mode cutoff scales as ``|m|/2``, which *lowers*
 the band for ``m=1`` by a factor of two.  That mapping is physically right but
 presumes the waveform reaches the lower frequency.  For a short waveform it does
-not, and ``pycbc.filter.match`` then returns a bare NaN -- indistinguishable
+not, and ``pycbc.filter.match``, the filter then, gave a bare NaN: indistinguishable
 from "this mode carries no signal" and from "these waveforms do not overlap".
 
 The remedy is to raise the cutoff to what the window can resolve, not to discard
@@ -14,7 +14,7 @@ Two properties matter most and are tested first:
 
 1. **It is a no-op wherever the band was already supported.**  Otherwise this
    change silently moves every published number computed with the old code.
-2. **It recovers a match that was previously NaN**, rather than merely labelling
+2. **It raises a band the window cannot resolve**, rather than merely labelling
    the failure.
 """
 
@@ -90,17 +90,22 @@ def test_no_op_is_exact_for_the_wrapper_too():
     )
 
 
-# ── property 2: a previously-NaN match is recovered ──────────────────────────
+# ── property 2: a band below one cycle is raised ──────────────────────────────
 
 
-def test_band_raise_recovers_a_nan_match():
-    """0.65 cycles at the band edge: NaN before, a real number after."""
+def test_band_below_one_cycle_is_raised():
+    """0.65 cycles at the band edge: the band is raised to what the window resolves.
+
+    With pycbc.filter.match the unraised band returned NaN here.  The complex
+    filter returns a number (its normalisation does not degenerate), but the
+    band below one cycle is still not resolved by the window, so it is raised.
+    """
     a, b = _pair(0.05)
     f_lower = 13.0
     assert a.duration * f_lower < 1.0  # below the measured NaN boundary
 
     old = compute_mode_match_detailed(a, b, f_lower, min_cycles=0)
-    assert np.isnan(old.match), "precondition: the old path returns NaN here"
+    assert old.reason == "ok" and old.f_lower_used == f_lower
 
     new = compute_mode_match_detailed(a, b, f_lower)
     assert new.reason == "band_raised"
