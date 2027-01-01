@@ -522,7 +522,7 @@ class WaveformModes(sxs_WaveformModes):
         coa_phase : float
             Coalescence orbital phase (radians).
         tol : float, optional
-            Floating-point tolerance for rotation angle computation (1e-6).
+            Not used any more; accepted so that existing calls keep working.
         """
         angles = self.get_angles(inclination, coa_phase, f_ref, t_ref, tol)
         return self.evaluate([angles["theta"], angles["psi"], angles["alpha"]])
@@ -603,7 +603,7 @@ class WaveformModes(sxs_WaveformModes):
         f_ref, t_ref : float, optional
             Reference frequency and time.
         tol : float, optional
-            Tolerance for rotation angle computation (1e-6).
+            Not used any more; accepted so that existing calls keep working.
 
         Returns
         -------

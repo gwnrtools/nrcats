@@ -261,7 +261,7 @@ Sum over modes and return plus/cross GW polarizations.
 |---|---|---|
 | `inclination` | `float` | Inclination angle (radians). |
 | `coa_phase` | `float` | Coalescence orbital phase (radians). |
-| `tol` | `float` | Floating-point tolerance for rotation angle computation (1e-6). |
+| `tol` | `float` | Not used any more; accepted so that existing calls keep working. |
 
 ---
 
@@ -312,7 +312,7 @@ of the observer in the NR source frame.
 | `coa_phase` | `float` | Coalescence phase. |
 | `f_ref` | `float` | Reference frequency and time. |
 | `t_ref` | `float` | Reference frequency and time. |
-| `tol` | `float` | Tolerance for rotation angle computation (1e-6). |
+| `tol` | `float` | Not used any more; accepted so that existing calls keep working. |
 
 #### Returns
 

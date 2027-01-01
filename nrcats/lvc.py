@@ -765,8 +765,8 @@ def get_nr_to_lal_rotation_angles(
     sim_metadata : dict
                The sim_metadata of the waveform file.
     tol : float
-          The tolerance to use to allow floating point
-            representation errors.
+          Not used any more: the angles are computed without special cases.
+          Accepted so that existing calls keep working.
 
     Returns
     -------
@@ -971,59 +971,15 @@ def get_nr_to_lal_rotation_angles(
     z_wave_y += cinclination * ln_hat_y
     z_wave_z += cinclination * ln_hat_z
 
-    z_wave = np.array([z_wave_x, z_wave_y, z_wave_z])
-    z_wave = z_wave / np.linalg.norm(z_wave)
-
     #################################################################
     # Step 3.1: Extract theta and psi from Z in the lal wave frame
-    # NOTE: Theta can only run between 0 and pi, so no problem with arccos here
-    theta = np.arccos(z_wave_z)
-
-    # Degenerate if Z_wave[2] == 1. In this case just choose psi randomly,
-    # the choice will be cancelled out by alpha correction (I hope!)
-
-    # If theta is very close to the poles
-    # return a random value
-    if abs(z_wave_z - 1.0) < tol:
-        psi = 0.5
-
-    else:
-        # psi can run between 0 and 2pi, but only one solution works for x and y */
-        # Possible numerical issues if z_wave_x = sin(theta) */
-        if abs(z_wave_x / np.sin(theta)) > 1.0:
-            if abs(z_wave_x / np.sin(theta)) < (1 + 10 * tol):
-                # LAL tol retained.
-                if (z_wave_x * np.sin(theta)) < 0.0:
-                    psi = np.pi
-
-                else:
-                    psi = 0.0
-
-            else:
-                logger.info(f"z_wave_x = {z_wave_x}")
-                logger.info(f"sin(theta) = {np.sin(theta)}")
-                raise ValueError(
-                    "Z_x cannot be bigger than sin(theta). Please contact the developers."
-                )
-
-        else:
-            psi = np.arccos(z_wave_x / np.sin(theta))
-
-        y_val = np.sin(psi) * np.sin(theta)
-
-        # If z_wave[1] is negative, flip psi so that sin(psi) goes negative
-        # while preserving cos(psi) */
-        if z_wave_y < 0.0:
-            psi = 2 * np.pi - psi
-            y_val = np.sin(psi) * np.sin(theta)
-
-        if abs(y_val - z_wave_y) > (5e3 * tol):
-            # LAL tol retained.
-            logger.info(f"orb_phase = {orb_phase}")
-            logger.info(
-                f"y_val = {y_val}, z_wave_y = {z_wave_y}, abs(y_val - z_wave_y) = {abs(y_val - z_wave_y)}"
-            )
-            raise ValueError("Math consistency failure! Please contact the developers.")
+    # LAL takes theta = arccos(Z_z) and psi = arccos(Z_x / sin(theta)). Next to
+    # the poles of the NR frame both lose half their digits, and LAL then sets
+    # psi arbitrarily (north) or finds |Z_x| > sin(theta) (south). arctan2 is
+    # accurate in every direction and needs neither a unit Z nor a special case.
+    # Exactly at a pole psi is arbitrary, and alpha below compensates for it.
+    theta = np.arctan2(np.hypot(z_wave_x, z_wave_y), z_wave_z)
+    psi = np.arctan2(z_wave_y, z_wave_x) % (2 * np.pi)
 
     # 3.2: Compute the vectors theta_hat and psi_hat
     stheta = np.sin(theta)
@@ -1054,20 +1010,6 @@ def get_nr_to_lal_rotation_angles(
 
     salpha = corb_phase * n_dot_theta - sorb_phase * ln_cross_n_dot_theta
     calpha = corb_phase * n_dot_psi - sorb_phase * ln_cross_n_dot_psi
-
-    if abs(calpha) > 1:
-        calpha_err = abs(calpha) - 1
-        if calpha_err < tol:
-            # This tol could have been much smaller.
-            # Just resuing the default for now.
-            logger.info(
-                f"Correcting the polarization angle for finite precision error {calpha_err}"
-            )
-            calpha = calpha / abs(calpha)
-        else:
-            raise ValueError(
-                "Seems like something is wrong with the polarization angle. Please contact the developers!"
-            )
 
     alpha = -np.arctan2(salpha, calpha)
 

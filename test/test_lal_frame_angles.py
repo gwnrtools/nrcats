@@ -30,6 +30,11 @@ def _strain(wfm, frame, inclination, phi_ref):
     return np.asarray(wfm.evaluate([angles["theta"], angles["psi"], angles["alpha"]]))
 
 
+def _tilted_frame(rotor):
+    n_hat, _, ln_hat = rotor.to_rotation_matrix.T
+    return dict(zip(ALIGNED, [*ln_hat, *n_hat]))
+
+
 @pytest.mark.parametrize("tilt", [0.05, 0.3, None])
 def test_strain_is_independent_of_the_frame_of_the_modes(tilt):
     """Modes in a frame tilted from the orbital frame (n, LN x n, LN), and the same
@@ -51,8 +56,7 @@ def test_strain_is_independent_of_the_frame_of_the_modes(tilt):
             rotor = quaternionic.array.from_rotation_vector(
                 tilt * axis / np.linalg.norm(axis)
             )
-        n_hat, _, ln_hat = rotor.to_rotation_matrix.T
-        tilted = dict(zip(ALIGNED, [*ln_hat, *n_hat]))
+        tilted = _tilted_frame(rotor)
         in_orbital_frame = wfm.rotate(rotor)
         for inclination in (0.4, 1.3, 2.5):
             for phi_ref in (0.3, 1.9, 3.7, 5.5):
@@ -90,3 +94,67 @@ def test_reference_phase_rotates_the_strain_seen_along_the_orbital_axis(inclinat
         np.testing.assert_allclose(
             ratio[0], step ** (phi_ref / (2 * np.pi / 16)), rtol=0, atol=1e-9
         )
+
+
+def _orientation_seeing(direction, frame):
+    """The (inclination, phi_ref) whose line of sight is ``direction``, a unit
+    vector in the frame of the modes."""
+    ln_hat = np.array([frame["LNhatx"], frame["LNhaty"], frame["LNhatz"]])
+    n_hat = np.array([frame["nhatx"], frame["nhaty"], frame["nhatz"]])
+    along_n, along_ln_cross_n = direction @ n_hat, direction @ np.cross(ln_hat, n_hat)
+    inclination = np.arctan2(np.hypot(along_n, along_ln_cross_n), direction @ ln_hat)
+    return inclination, np.arctan2(along_n, along_ln_cross_n)
+
+
+@pytest.mark.parametrize("offset", [0.0, 1e-12, 1e-8, 1e-5, 1e-3])
+@pytest.mark.parametrize("pole", [1.0, -1.0])
+def test_strain_seen_along_the_z_axis_of_the_frame_of_the_modes(pole, offset):
+    """Lines of sight on and next to the poles of the frame the modes are stored
+    in, where theta = arccos(Z_z) and psi = arccos(Z_x / sin(theta)) lose their
+    digits. ``offset`` is the angle from the pole in radians.
+    """
+    rng = np.random.default_rng(5)
+    wfm = _random_modes(rng)
+    scale = np.max(np.abs(wfm.data))
+    for _ in range(20):
+        rotor = quaternionic.array.random().normalized
+        tilted = _tilted_frame(rotor)
+        azimuth = rng.uniform(0.0, 2 * np.pi)
+        direction = np.array(
+            [
+                np.sin(offset) * np.cos(azimuth),
+                np.sin(offset) * np.sin(azimuth),
+                pole * np.cos(offset),
+            ]
+        )
+        inclination, phi_ref = _orientation_seeing(direction, tilted)
+        np.testing.assert_allclose(
+            _strain(wfm, tilted, inclination, phi_ref),
+            _strain(wfm.rotate(rotor), ALIGNED, inclination, phi_ref),
+            rtol=0,
+            atol=1e-10 * scale,
+        )
+
+
+@pytest.mark.parametrize("tilt", [1e-12, 1e-9, 1e-7])
+@pytest.mark.parametrize("inclination", [0.0, np.pi])
+def test_orbital_axis_of_a_frame_tilted_by_rounding(inclination, tilt):
+    """Files of non-precessing binaries store an LNhat that is z up to rounding.
+    Seen face-on or face-off, the line of sight then falls next to a pole.
+    """
+    rng = np.random.default_rng(6)
+    wfm = _random_modes(rng)
+    scale = np.max(np.abs(wfm.data))
+    for _ in range(20):
+        axis = rng.normal(size=3)
+        rotor = quaternionic.array.from_rotation_vector(
+            tilt * axis / np.linalg.norm(axis)
+        )
+        tilted = _tilted_frame(rotor)
+        for phi_ref in (0.3, 1.9, 3.7, 5.5):
+            np.testing.assert_allclose(
+                _strain(wfm, tilted, inclination, phi_ref),
+                _strain(wfm.rotate(rotor), ALIGNED, inclination, phi_ref),
+                rtol=0,
+                atol=1e-10 * scale,
+            )

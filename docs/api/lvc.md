@@ -474,7 +474,7 @@ and the rotation angle :math:`\alpha` from the H5 file
 | `f_ref` | `float` | The reference orbital frequency or time |
 | `t_ref` | `float` | The reference orbital frequency or time |
 | `sim_metadata` | `dict` | The sim_metadata of the waveform file. |
-| `tol` | `float` | The tolerance to use to allow floating point representation errors. |
+| `tol` | `float` | Not used any more: the angles are computed without special cases. Accepted so that existing calls keep working. |
 
 #### Returns
 
