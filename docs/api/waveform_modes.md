@@ -250,7 +250,7 @@ Return the GW frequency at the relaxation epoch, in Hz.
 ### `get_polarizations`
 
 ```python
-get_polarizations(inclination, coa_phase, f_ref=None, t_ref=None, tol=1e-06)
+get_polarizations(inclination, coa_phase, f_ref=None, t_ref=None, tol=None)
 ```
 
 Sum over modes and return plus/cross GW polarizations.
@@ -261,14 +261,14 @@ Sum over modes and return plus/cross GW polarizations.
 |---|---|---|
 | `inclination` | `float` | Inclination angle (radians). |
 | `coa_phase` | `float` | Coalescence orbital phase (radians). |
-| `tol` | `float` | Not used any more; accepted so that existing calls keep working. |
+| `tol` | `float` | *Deprecated.* Not used any more; passing it raises a ``DeprecationWarning``. |
 
 ---
 
 ### `get_td_waveform`
 
 ```python
-get_td_waveform(total_mass, distance, inclination, coa_phase, delta_t=None, f_ref=None, t_ref=None, k=3, kind=None, tol=1e-06, lal_convention=False, delta_t_seconds=None, delta_t_Msun=None, t_relax=None)
+get_td_waveform(total_mass, distance, inclination, coa_phase, delta_t=None, f_ref=None, t_ref=None, k=3, kind=None, tol=None, lal_convention=False, delta_t_seconds=None, delta_t_Msun=None, t_relax=None)
 ```
 
 Sum over modes and return GW polarizations rescaled to physical units.
@@ -284,6 +284,7 @@ Sum over modes and return GW polarizations rescaled to physical units.
 | `delta_t_seconds` | `float` | Sample spacing in physical seconds. |
 | `delta_t_Msun` | `float` | Sample spacing in dimensionless M units. |
 | `delta_t` | `float` | *Deprecated.* Use ``delta_t_seconds`` or ``delta_t_Msun`` instead. |
+| `tol` | `float` | *Deprecated.* Not used any more; passing it raises a ``DeprecationWarning``. |
 | `lal_convention` | `bool` | If True, return h₊ − i h× (LAL convention). Default returns h₊ + i h× (imaginary part = +h×). |
 | `t_relax` | `float` | Time (in dimensionless M units) before which the waveform is sliced off to remove junk radiation. |
 
@@ -298,7 +299,7 @@ Sum over modes and return GW polarizations rescaled to physical units.
 ### `get_angles`
 
 ```python
-get_angles(inclination, coa_phase, f_ref=None, t_ref=None, tol=1e-06)
+get_angles(inclination, coa_phase, f_ref=None, t_ref=None, tol=None)
 ```
 
 Get the inclination, azimuthal and polarization angles
@@ -312,7 +313,7 @@ of the observer in the NR source frame.
 | `coa_phase` | `float` | Coalescence phase. |
 | `f_ref` | `float` | Reference frequency and time. |
 | `t_ref` | `float` | Reference frequency and time. |
-| `tol` | `float` | Not used any more; accepted so that existing calls keep working. |
+| `tol` | `float` | *Deprecated.* Not used any more; passing it raises a ``DeprecationWarning``. |
 
 #### Returns
 

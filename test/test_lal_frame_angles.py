@@ -1,5 +1,8 @@
 """The strain at a LAL (inclination, phi_ref) cannot depend on the frame the modes are stored in."""
 
+import warnings
+
+import h5py
 import numpy as np
 import pytest
 import quaternionic
@@ -158,3 +161,53 @@ def test_orbital_axis_of_a_frame_tilted_by_rounding(inclination, tilt):
                 rtol=0,
                 atol=1e-10 * scale,
             )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "get_nr_to_lal_rotation_angles",
+        "get_angles",
+        "get_polarizations",
+        "get_td_waveform",
+    ],
+)
+def test_tol_is_deprecated_and_changes_nothing(name, tmp_path, monkeypatch):
+    """Every function that accepts ``tol`` warns once when it is passed, at the line
+    that passed it, and returns what it returns without it.  Without it, no warning.
+    """
+    frame = _tilted_frame(quaternionic.array.from_rotation_vector([0.3, -0.2, 0.1]))
+    path = tmp_path / "frame.h5"
+    with h5py.File(path, "w") as h5_file:
+        h5_file.attrs.update(frame)
+    wfm = _random_modes(np.random.default_rng(7))
+    wfm._filepath = str(path)
+    wfm._metadata["metadata"] = frame
+    # The reference phase is read off the (2, 2) mode of a simulation.
+    monkeypatch.setattr(
+        WaveformModes,
+        "get_obs_phi_ref_from_obs_coa_phase",
+        lambda self, coa_phase, t_ref=None, f_ref=None: coa_phase,
+    )
+
+    def call(**kwargs):
+        if name == "get_nr_to_lal_rotation_angles":
+            return get_nr_to_lal_rotation_angles(frame, frame, 0.7, 0.3, **kwargs)
+        if name == "get_td_waveform":
+            return np.asarray(
+                wfm.get_td_waveform(50.0, 100.0, 0.7, 0.3, delta_t_Msun=0.5, **kwargs)
+            )
+        return getattr(wfm, name)(0.7, 0.3, **kwargs)
+
+    with warnings.catch_warnings():
+        warnings.filterwarnings("error", message=".*`tol` parameter")
+        expected = call()
+    with pytest.warns(DeprecationWarning, match="`tol` parameter") as record:
+        returned = call(tol=1e-6)
+    about_tol = [w for w in record if "`tol` parameter" in str(w.message)]
+    assert len(about_tol) == 1
+    assert about_tol[0].filename == __file__
+    if isinstance(expected, dict):
+        assert returned == expected
+    else:
+        np.testing.assert_array_equal(np.asarray(returned), np.asarray(expected))

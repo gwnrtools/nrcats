@@ -44,6 +44,7 @@ get_nr_to_lal_rotation_angles(h5_file, sim_metadata, inclination, phi_ref, f_ref
 from __future__ import annotations
 
 import logging
+import warnings
 
 logger = logging.getLogger(__name__)
 
@@ -738,6 +739,22 @@ def transform_spins_nr_to_lal(
     return S1, S2
 
 
+def _warn_tol_unused(tol, stacklevel):
+    """Warn, if a ``tol`` was passed, that the LAL-frame angles take none any more.
+
+    ``stacklevel`` is that of ``warnings.warn``, counted from the function that
+    calls this one.
+    """
+    if tol is not None:
+        warnings.warn(
+            "The `tol` parameter is deprecated and will be removed in a future "
+            "release. It is not used any more: the LAL-frame angles are computed "
+            "without special cases.",
+            DeprecationWarning,
+            stacklevel=stacklevel + 1,
+        )
+
+
 def get_nr_to_lal_rotation_angles(
     h5_file: object,
     sim_metadata: dict,
@@ -745,7 +762,7 @@ def get_nr_to_lal_rotation_angles(
     phi_ref: float = 0,
     f_ref: float | None = None,
     t_ref: float | None = None,
-    tol: float = 1e-6,
+    tol: float | None = None,
 ) -> tuple:
     r"""Get the angular coordinates :math:`\theta, \phi`
     and the rotation angle :math:`\alpha` from the H5 file
@@ -764,9 +781,9 @@ def get_nr_to_lal_rotation_angles(
 
     sim_metadata : dict
                The sim_metadata of the waveform file.
-    tol : float
-          Not used any more: the angles are computed without special cases.
-          Accepted so that existing calls keep working.
+    tol : float, optional
+          *Deprecated.* Not used any more: the angles are computed without
+          special cases. Passing it raises a ``DeprecationWarning``.
 
     Returns
     -------
@@ -793,6 +810,7 @@ def get_nr_to_lal_rotation_angles(
 
     The reference epoch is defined close to the beginning of the simulation.
     """
+    _warn_tol_unused(tol, stacklevel=2)
 
     # Compute the angles necessary to rotate from the intrinsic NR source frame
     # into the LAL frame. See DCC-T1600045 for details.

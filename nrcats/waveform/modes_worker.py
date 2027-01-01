@@ -19,6 +19,7 @@ import spherical
 from sxs import TimeSeries as sxs_TimeSeries
 
 from nrcats import utils
+from nrcats.lvc import _warn_tol_unused
 from nrcats.waveform.frame import _to_scri
 from nrcats.waveform.units import _modal_dt
 
@@ -456,7 +457,7 @@ def get_td_waveform(
     t_ref=None,
     k=3,
     kind=None,
-    tol=1e-6,
+    tol=None,
     lal_convention=False,
     delta_t_seconds=None,
     delta_t_Msun=None,
@@ -468,6 +469,9 @@ def get_td_waveform(
     for the full parameter and return documentation.
     """
     from nrcats.waveform.matching import interpolate_in_amp_phase
+
+    # 3, not 2: the user calls WaveformModes.get_td_waveform, which delegates here.
+    _warn_tol_unused(tol, stacklevel=3)
 
     if delta_t_seconds is not None and delta_t_Msun is not None:
         raise ValueError(
@@ -508,7 +512,6 @@ def get_td_waveform(
         coa_phase=coa_phase,
         f_ref=f_ref,
         t_ref=t_ref,
-        tol=tol,
     )
     h = interpolate_in_amp_phase(
         wfm.evaluate([angles["theta"], angles["psi"], angles["alpha"]]),
